@@ -1,18 +1,16 @@
-// Layout separado para o widget — sem Navbar, sem Footer, fundo transparente
-// Usar como Browser Source no OBS ou TikTok Studio
+// Layout do widget (OBS / TikTok Studio): fundo transparente, sem cabeçalho nem rodapé.
+import { Bebas_Neue, Montserrat } from 'next/font/google'
+
+const bebas = Bebas_Neue({ weight: '400', subsets: ['latin'], variable: '--font-bebas' })
+const mont = Montserrat({ weight: ['500', '600', '700'], subsets: ['latin'], variable: '--font-mont' })
+
+export const metadata = { robots: { index: false } }
+
 export default function WidgetLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="robots" content="noindex" />
-        <style>{`
-          html, body { background: transparent !important; margin: 0; padding: 0; }
-        `}</style>
-      </head>
-      <body style={{ background: 'transparent' }}>
-        {children}
-      </body>
-    </html>
+    <div className={`${bebas.variable} ${mont.variable}`}>
+      <style>{`html,body{background:transparent!important;margin:0;padding:0}`}</style>
+      {children}
+    </div>
   )
 }

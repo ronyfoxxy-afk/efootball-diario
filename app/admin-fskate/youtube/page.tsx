@@ -1,13 +1,15 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { supabase } from '@/lib/supabase'
+import { api as adminApi, useToast } from '../_ui/ui'
 
+// Cores do padrão FSKATE (SITE_DESIGN.md). Vermelho só em botões e destaques.
 const G = {
-  bg: '#09090b', surface: '#111115', surface2: '#18181c',
-  border: '#1d1d20', border2: '#2d2d35',
-  text: '#e4e4e7', muted: '#71717a', dim: '#52525b',
-  gold: '#fbe900', green: '#22d3a0', red: '#f87171', blue: '#4f7ef8',
+  bg: '#121212', surface: '#1e1e1e', surface2: '#171717',
+  border: 'rgba(255,255,255,.08)', border2: 'rgba(255,255,255,.16)',
+  text: '#f2f2f2', muted: '#cfcfcf', dim: '#9c9c9c',
+  gold: '#d1262e', green: '#3fb37f', red: '#e5393f', blue: '#cfcfcf',
 }
+const DISP = "var(--font-bebas),'Bebas Neue',sans-serif"
 
 const APIS_TRANS = [
   { id: 'supadata', nome: 'Supadata',  desc: 'Melhor opção — direto do YouTube', gratis: '100/mês grátis', cor: G.green, link: 'https://supadata.ai',                                                                     ph: 'sup_...',          how: 'supadata.ai → Sign up → API → Create Key' },
@@ -16,7 +18,7 @@ const APIS_TRANS = [
 ]
 const APIS_IA = [
   { id: 'groq',    nome: 'Groq',          desc: 'Ultra rápido — llama-3.3 grátis', gratis: '14.400/dia grátis', cor: G.green,   link: 'https://console.groq.com',              ph: 'gsk_...',  how: 'console.groq.com → API Keys → Create API Key' },
-  { id: 'gemini',  nome: 'Google Gemini', desc: 'Gemini 1.5 Flash — gratuito',     gratis: '15 req/min grátis', cor: G.blue,    link: 'https://aistudio.google.com/apikey',    ph: 'AIza...', how: 'aistudio.google.com → Get API key' },
+  { id: 'gemini',  nome: 'Google Gemini', desc: 'Gemini Flash (versão mais recente)',     gratis: '15 req/min grátis', cor: G.blue,    link: 'https://aistudio.google.com/apikey',    ph: 'AIza...', how: 'aistudio.google.com → Get API key' },
   { id: 'cohere',  nome: 'Cohere',        desc: 'Command R — ótimo para PT',       gratis: '1000/mês grátis',   cor: G.gold,    link: 'https://dashboard.cohere.com/api-keys', ph: 'co_...',   how: 'dashboard.cohere.com → API Keys → New Trial Key' },
   { id: 'mistral', nome: 'Mistral AI',    desc: 'Mistral 7B — rápido e preciso',   gratis: 'Plano gratuito',    cor: '#ec4899', link: 'https://console.mistral.ai/api-keys',   ph: 'mis_...',  how: 'console.mistral.ai → API Keys → Create new key' },
 ]
@@ -91,26 +93,21 @@ CONTEUDO:
 
 type Mode = 'youtube' | 'manual' | 'pesquisa'
 
-function slugify(t: string) {
-  return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s-]/g,'').trim().replace(/\s+/g,'-').substring(0,80)+'-'+Date.now()
-}
-
 const S: any = {
-  inp:    { width:'100%', background:G.surface2, border:`1px solid ${G.border}`, borderRadius:8, padding:'11px 14px', color:G.text, fontSize:14, fontFamily:'inherit', outline:'none', boxSizing:'border-box' as const, marginBottom:10 },
-  lbl:    { fontSize:10, color:G.dim, fontWeight:700, letterSpacing:'1.2px', textTransform:'uppercase' as const, marginBottom:6, display:'block' },
-  card:   { background:G.surface, border:`1px solid ${G.border}`, borderRadius:12, overflow:'hidden', marginBottom:12 },
+  inp:    { width:'100%', background:G.surface2, border:`1px solid ${G.border2}`, borderRadius:12, padding:'11px 14px', color:G.text, fontSize:14, fontFamily:'inherit', outline:'none', boxSizing:'border-box' as const, marginBottom:10 },
+  lbl:    { fontSize:13, color:G.muted, fontWeight:600, marginBottom:6, display:'block' },
+  card:   { background:G.surface, border:`1px solid ${G.border}`, borderRadius:16, overflow:'hidden', marginBottom:12 },
   head:   { padding:'11px 16px', borderBottom:`1px solid ${G.border}`, display:'flex', justifyContent:'space-between', alignItems:'center' },
   body:   { padding:'16px' },
-  btnGrn: { background:G.green, color:'#041a10', border:'none', borderRadius:8, padding:'12px 20px', fontSize:13, fontWeight:900, cursor:'pointer', fontFamily:"'Barlow Condensed',sans-serif", textTransform:'uppercase' as const, letterSpacing:1 },
-  btnGld: { background:G.gold,  color:'#0a0800', border:'none', borderRadius:8, padding:'12px 20px', fontSize:13, fontWeight:900, cursor:'pointer', fontFamily:"'Barlow Condensed',sans-serif", textTransform:'uppercase' as const, letterSpacing:1 },
-  secTit: { fontFamily:"'Barlow Condensed',sans-serif", fontWeight:900, fontSize:12, letterSpacing:'2px', textTransform:'uppercase' as const, color:G.muted },
-  toast:  { position:'fixed' as const, top:66, left:'50%', transform:'translateX(-50%)', background:G.surface, border:`1px solid ${G.green}`, borderRadius:8, padding:'9px 20px', fontSize:13, color:G.green, zIndex:300, whiteSpace:'nowrap' as const },
+  btnGrn: { background:G.gold, color:'#fff', border:'none', borderRadius:999, height:44, padding:'0 22px', fontSize:14, fontWeight:600, cursor:'pointer', fontFamily:'inherit' },
+  btnGld: { background:'transparent', color:G.text, border:`1px solid ${G.border2}`, borderRadius:999, height:44, padding:'0 22px', fontSize:14, fontWeight:600, cursor:'pointer', fontFamily:'inherit' },
+  secTit: { fontFamily:DISP, fontSize:22, letterSpacing:'1px', color:G.text },
 }
 
 export default function RadarIA() {
   const [mode, setMode] = useState<Mode>('youtube')
   const [configOpen, setConfigOpen] = useState(false)
-  const [toast, setToast] = useState('')
+  const showToastCtx = useToast()
   const [savingKeys, setSavingKeys] = useState(false)
   const [keysLoaded, setKeysLoaded] = useState(false)
 
@@ -118,6 +115,7 @@ export default function RadarIA() {
   const [keyTrans, setKeyTrans] = useState('')
   const [apiIA, setApiIA] = useState('groq')
   const [keyIA, setKeyIA] = useState('')
+  const [keyTavily, setKeyTavily] = useState('')
 
   // YouTube
   const [ytUrl, setYtUrl] = useState('')
@@ -158,32 +156,27 @@ export default function RadarIA() {
   const [mRevisando, setMRevisando] = useState(false)
   const [mPublicado, setMPublicado] = useState(false)
 
-  function showToast(msg: string) { setToast(msg); setTimeout(() => setToast(''), 3000) }
+  function showToast(msg: string) { showToastCtx(msg.replace(/^[^\p{L}\p{N}]+\s*/u, ''), msg.startsWith('❌') || msg.startsWith('⚠️') ? 'err' : 'ok') }
 
   // ── Carregar chaves salvas ──
   useEffect(() => {
-    supabase.from('site_settings').select('key,value')
-      .in('key', ['api_trans_id','api_trans_key','api_ia_id','api_ia_key'])
-      .then(({ data }) => {
-        if (!data) { setKeysLoaded(true); return }
-        const m: Record<string,string> = {}
-        data.forEach((r: any) => { m[r.key] = r.value })
+    adminApi<{ settings: Record<string, string> }>('/api/admin/settings')
+      .then(({ settings: m }) => {
         if (m.api_trans_id) setApiTrans(m.api_trans_id)
         if (m.api_trans_key) setKeyTrans(m.api_trans_key)
         if (m.api_ia_id) setApiIA(m.api_ia_id)
         if (m.api_ia_key) setKeyIA(m.api_ia_key)
-        setKeysLoaded(true)
+        if (m.api_tavily_key) setKeyTavily(m.api_tavily_key)
       })
+      .catch(() => {})
+      .finally(() => setKeysLoaded(true))
   }, [])
 
   async function salvarChaves() {
     setSavingKeys(true)
-    for (const item of [
-      { key:'api_trans_id', value:apiTrans },
-      { key:'api_trans_key', value:keyTrans },
-      { key:'api_ia_id', value:apiIA },
-      { key:'api_ia_key', value:keyIA },
-    ]) { await supabase.from('site_settings').upsert(item, { onConflict:'key' }) }
+    try {
+      await adminApi('/api/admin/settings', { method: 'PUT', json: { api_trans_id: apiTrans, api_trans_key: keyTrans, api_ia_id: apiIA, api_ia_key: keyIA, api_tavily_key: keyTavily } })
+    } catch (e) { setSavingKeys(false); showToast('❌ ' + (e as Error).message); return }
     setSavingKeys(false)
     showToast('✅ Chaves salvas!')
     setConfigOpen(false)
@@ -399,7 +392,8 @@ Use nomes REAIS de jogadores e mecânicas. Seja específico, não genérico. Má
 
   // ── Buscar imagem de capa via Tavily (mesmo padrão do n8n: geral + Steam + Epic) ──
   async function buscarImagemTavily(tema: string): Promise<string | null> {
-    const TAVILY_KEY = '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'
+    const TAVILY_KEY = keyTavily
+    if (!TAVILY_KEY) return null
     const query = tema + ' eFootball 2026'
 
     async function tavilySearch(q: string, depth: 'basic'|'advanced', max: number) {
@@ -442,7 +436,7 @@ Use nomes REAIS de jogadores e mecânicas. Seja específico, não genérico. Má
       return (await res.json()).choices?.[0]?.message?.content || ''
     }
     if (apiIA === 'gemini') {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${keyIA}`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${keyIA}`, {
         method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({ contents:[{ parts:[{ text:prompt }] }] })
       })
@@ -560,15 +554,14 @@ Use nomes REAIS de jogadores e mecânicas. Seja específico, não genérico. Má
   async function publicarYt() {
     setYtPublicando(true)
     let videoId = ''; try { const u = new URL(ytUrl); videoId = u.searchParams.get('v')||'' } catch {}
-    const { data: cat } = await supabase.from('categories').select('id').eq('slug', ytCat).single()
-    await supabase.from('posts').insert({
-      title: ytTitulo, slug: slugify(ytTitulo), summary: ytResumo||null,
-      content: ytConteudo + `\n\n━━━━━━━━━━━━━━━━\n📺 Fonte: YouTube\n🔗 ${ytUrl}\n\n_Reportagem: Ruud Gullit Jr. | eFOOTBALL NEWS_`,
-      cover_image: ytImagem || (videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : null),
-      category_id: cat?.id||null, tags:['efootball','youtube'], status: ytStatus,
-      source_type:'youtube', source_url:ytUrl, auto_published:false,
-      published_at: ytStatus==='published' ? new Date().toISOString() : null
-    })
+    try {
+      await adminApi('/api/admin/posts', { method: 'POST', json: {
+        title: ytTitulo, summary: ytResumo || null,
+        content: ytConteudo + `\n\n━━━━━━━━━━━━━━━━\n📺 Fonte: YouTube\n🔗 ${ytUrl}\n\n_Reportagem: Ruud Gullit Jr. | eFOOTBALL NEWS_`,
+        cover_image: ytImagem || (videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : null),
+        category_slug: ytCat, tags: ['efootball', 'youtube'], status: ytStatus, source_type: 'youtube', source_url: ytUrl,
+      } })
+    } catch (e) { setYtPublicando(false); showToast('❌ ' + (e as Error).message); return }
     setYtPublicando(false); setYtPublicado(true)
   }
 
@@ -620,15 +613,13 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
   }
 
   async function publicarPesquisa() {
-    const { data: cat } = await supabase.from('categories').select('id').eq('slug', pCat).single()
-    await supabase.from('posts').insert({
-      title: pTitulo, slug: slugify(pTitulo), summary: pResumo||null,
-      content: pConteudo + `\n\n_Reportagem: Ruud Gullit Jr. | eFOOTBALL NEWS_`,
-      cover_image: pImagem||null,
-      category_id: cat?.id||null, tags:['efootball'], status: pStatus,
-      source_type:'manual', auto_published:false,
-      published_at: pStatus==='published' ? new Date().toISOString() : null
-    })
+    try {
+      await adminApi('/api/admin/posts', { method: 'POST', json: {
+        title: pTitulo, summary: pResumo || null,
+        content: pConteudo + `\n\n_Reportagem: Ruud Gullit Jr. | eFOOTBALL NEWS_`,
+        cover_image: pImagem || null, category_slug: pCat, tags: ['efootball'], status: pStatus, source_type: 'manual',
+      } })
+    } catch (e) { showToast('❌ ' + (e as Error).message); return }
     setPPublicado(true)
   }
 
@@ -653,13 +644,14 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
   async function publicarManual() {
     if (!mTitulo.trim()) { showToast('⚠️ Título obrigatório'); return }
     setMLoading(true)
-    const { data: cat } = await supabase.from('categories').select('id').eq('slug', mCat).single()
-    const { error } = await supabase.from('posts').insert({
-      title: mTitulo, slug: slugify(mTitulo), summary: mResumo||null, content: mConteudo||null,
-      cover_image: mImagem||null, source_url: mFonte||null, category_id: cat?.id||null,
-      tags:['efootball'], status: mStatus, source_type:'manual', auto_published:false,
-      published_at: mStatus==='published' ? new Date().toISOString() : null
-    })
+    let error: { message: string } | null = null
+    try {
+      await adminApi('/api/admin/posts', { method: 'POST', json: {
+        title: mTitulo, summary: mResumo || null, content: mConteudo || null,
+        cover_image: mImagem || null, source_url: mFonte || null, category_slug: mCat,
+        tags: ['efootball'], status: mStatus, source_type: 'manual',
+      } })
+    } catch (e) { error = e as Error }
     setMLoading(false)
     if (error) { showToast('❌ '+error.message); return }
     setMPublicado(true)
@@ -676,20 +668,11 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
       if (!file) return
       setUploading(true)
       try {
-        // Upload para Supabase Storage
-        const { createClient } = await import('@supabase/supabase-js')
-        const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
-        const ext = file.name.split('.').pop()
-        const path = `covers/${Date.now()}.${ext}`
-        const { error } = await sb.storage.from('media').upload(path, file, { upsert: true })
-        if (error) throw error
-        const { data } = sb.storage.from('media').getPublicUrl(path)
-        set(data.publicUrl)
-      } catch(e: any) {
-        // Fallback: converter para base64 URL temporária
-        const reader = new FileReader()
-        reader.onload = (ev) => { if(ev.target?.result) set(ev.target.result as string) }
-        reader.readAsDataURL(file)
+        const fd = new FormData(); fd.append('file', file)
+        const d = await adminApi<{ url: string }>('/api/admin/upload', { method: 'POST', body: fd })
+        set(d.url)
+      } catch (e) {
+        showToast('❌ ' + (e as Error).message)
       }
       setUploading(false)
     }
@@ -701,9 +684,9 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
           {(['url','upload'] as const).map(t => (
             <button key={t} onClick={() => setTabImg(t)}
               style={{ padding:'5px 12px', borderRadius:6, border:'none', cursor:'pointer', fontFamily:'inherit', fontSize:10, fontWeight:700, letterSpacing:'0.8px', textTransform:'uppercase' as const,
-                background: tab===t ? 'rgba(232,184,75,0.12)' : G.surface2,
+                background: tab===t ? 'rgba(255,255,255,0.06)' : G.surface2,
                 color: tab===t ? G.gold : G.muted,
-                outline: tab===t ? `1px solid rgba(232,184,75,0.3)` : `1px solid ${G.border}` }}>
+                outline: tab===t ? `1px solid rgba(255,255,255,0.06)` : `1px solid ${G.border}` }}>
               {t === 'url' ? '🔗 Link' : '📁 Upload'}
             </button>
           ))}
@@ -749,9 +732,9 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
     <div style={{ display:'flex', gap:8, marginBottom:12 }}>
       {(['published','draft'] as const).map(s => (
         <button key={s} onClick={() => set(s)}
-          style={{ flex:1, padding:'10px', borderRadius:8, border:'none', cursor:'pointer', fontFamily:"'Barlow Condensed',sans-serif", fontWeight:700, fontSize:12, letterSpacing:'1px', textTransform:'uppercase',
-            background: val===s ? (s==='published'?G.green:G.gold) : G.surface2,
-            color: val===s ? (s==='published'?'#041a10':'#0a0800') : G.muted }}>
+          style={{ flex:1, padding:'10px', borderRadius:8, border:'none', cursor:'pointer', fontFamily:DISP, fontWeight:700, fontSize:12, letterSpacing:'1px', textTransform:'uppercase',
+            background: val===s ? (s==='published'?G.gold:G.text) : G.surface2,
+            color: val===s ? (s==='published'?'#fff':'#121212') : G.muted }}>
           {s==='published' ? '✅ Publicar' : '◻ Rascunho'}
         </button>
       ))}
@@ -767,31 +750,18 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
   )
 
   return (
-    <div className="admin-zone" style={{ minHeight:'100vh', background:G.bg, color:G.text, fontFamily:"'Barlow',sans-serif", paddingBottom:40 }}>
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400;500&display=swap'); input:focus,textarea:focus{border-color:${G.gold}!important;outline:none} @keyframes spin{to{transform:rotate(360deg)}}`}</style>
+    <div style={{ color:G.text, paddingBottom:40 }}>
+      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
 
-      {toast && <div style={S.toast}>{toast}</div>}
 
-      <header style={{ background:G.surface, borderBottom:`1px solid ${G.border}`, padding:'0 1.25rem', height:54, display:'flex', alignItems:'center', justifyContent:'space-between', position:'sticky', top:0, zIndex:50 }}>
-        <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-          <a href="/admin-fskate" style={{ color:G.muted, textDecoration:'none', fontSize:20 }}>←</a>
-          <div>
-            <div style={{ fontFamily:"'Barlow Condensed',sans-serif", fontWeight:900, fontSize:18, textTransform:'uppercase', letterSpacing:1 }}>
-              RADAR <span style={{ color:G.gold }}>IA</span>
-            </div>
-            <div style={{ fontSize:9, color:G.dim, letterSpacing:'2px', textTransform:'uppercase', fontWeight:700 }}>Ruud Gullit Jr. — Publicações</div>
-          </div>
+      <div className="ph">
+        <div><h1>Radar IA</h1><p>Ruud Gullit Jr. escreve a notícia a partir de um vídeo, de uma pesquisa ou do seu texto.</p></div>
+        <div className="acts">
+          <button className={configOpen ? 'btn p' : 'btn'} onClick={() => setConfigOpen(!configOpen)}>Chaves de API {keyIA ? '✓' : '(configurar)'}</button>
         </div>
-        <div style={{ display:'flex', gap:8 }}>
-          <button onClick={() => setConfigOpen(!configOpen)}
-            style={{ fontSize:10, color:configOpen?G.gold:G.muted, background:configOpen?'rgba(232,184,75,0.08)':G.surface2, border:`1px solid ${configOpen?'rgba(232,184,75,0.25)':G.border}`, borderRadius:6, padding:'5px 10px', cursor:'pointer', fontWeight:700, letterSpacing:'1px', textTransform:'uppercase', fontFamily:'inherit' }}>
-            ⚙️ APIs {keyIA ? '✓' : '⚠️'}
-          </button>
-          <a href="/" target="_blank" style={{ fontSize:10, color:G.dim, textDecoration:'none', fontWeight:700, letterSpacing:'1px', textTransform:'uppercase' }}>Ver site →</a>
-        </div>
-      </header>
+      </div>
 
-      <div style={{ maxWidth:720, margin:'0 auto', padding:'1.25rem 1rem' }}>
+      <div style={{ maxWidth:760 }}>
 
         {/* CONFIG */}
         {configOpen && (
@@ -801,7 +771,7 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
               <button onClick={() => setConfigOpen(false)} style={{ background:'none',border:'none',color:G.muted,cursor:'pointer',fontSize:18 }}>✕</button>
             </div>
             <div style={S.body}>
-              <div style={{ background:'rgba(232,184,75,0.06)', border:'1px solid rgba(232,184,75,0.2)', borderRadius:8, padding:'10px 12px', marginBottom:14, fontSize:12, color:G.gold }}>
+              <div style={{ background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.06)', borderRadius:8, padding:'10px 12px', marginBottom:14, fontSize:12, color:G.gold }}>
                 ℹ️ Todas as IAs se comportam como <strong>Ruud Gullit Jr.</strong> — o mesmo jornalista em qualquer API escolhida.
               </div>
 
@@ -811,10 +781,10 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
                   <button key={api.id} onClick={() => setApiTrans(api.id)}
                     style={{ padding:'9px 12px', borderRadius:8, border:'none', cursor:'pointer', fontFamily:'inherit', textAlign:'left', background:apiTrans===api.id?api.cor+'14':G.surface2, outline:apiTrans===api.id?`1px solid ${api.cor}44`:`1px solid ${G.border}` }}>
                     <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-                      <span style={{ fontFamily:"'Barlow Condensed',sans-serif", fontWeight:700, fontSize:13, color:apiTrans===api.id?api.cor:G.text }}>{api.nome}</span>
+                      <span style={{ fontFamily:DISP, fontWeight:700, fontSize:13, color:apiTrans===api.id?api.cor:G.text }}>{api.nome}</span>
                       <div style={{ display:'flex', gap:6 }}>
-                        <span style={{ fontSize:9, color:G.green, fontWeight:700, background:'rgba(34,211,160,0.1)', padding:'2px 7px', borderRadius:10 }}>{api.gratis}</span>
-                        <a href={api.link} target="_blank" rel="noopener noreferrer" onClick={e=>e.stopPropagation()} style={{ fontSize:9, color:G.blue, fontWeight:700, background:'rgba(79,126,248,0.1)', padding:'2px 7px', borderRadius:10, textDecoration:'none' }}>Pegar key →</a>
+                        <span style={{ fontSize:9, color:G.green, fontWeight:700, background:'rgba(63,179,127,0.12)', padding:'2px 7px', borderRadius:10 }}>{api.gratis}</span>
+                        <a href={api.link} target="_blank" rel="noopener noreferrer" onClick={e=>e.stopPropagation()} style={{ fontSize:9, color:G.blue, fontWeight:700, background:'rgba(255,255,255,0.06)', padding:'2px 7px', borderRadius:10, textDecoration:'none' }}>Pegar key →</a>
                       </div>
                     </div>
                     <div style={{ fontSize:11, color:G.dim, marginTop:2 }}>{api.desc}</div>
@@ -831,7 +801,7 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
                 {APIS_IA.map(api => (
                   <button key={api.id} onClick={() => setApiIA(api.id)}
                     style={{ padding:'9px 12px', borderRadius:8, border:'none', cursor:'pointer', fontFamily:'inherit', textAlign:'left', background:apiIA===api.id?api.cor+'14':G.surface2, outline:apiIA===api.id?`1px solid ${api.cor}44`:`1px solid ${G.border}` }}>
-                    <div style={{ fontFamily:"'Barlow Condensed',sans-serif", fontWeight:700, fontSize:13, color:apiIA===api.id?api.cor:G.text }}>{api.nome}</div>
+                    <div style={{ fontFamily:DISP, fontWeight:700, fontSize:13, color:apiIA===api.id?api.cor:G.text }}>{api.nome}</div>
                     <div style={{ fontSize:10, color:G.dim, marginTop:1 }}>{api.desc}</div>
                     <div style={{ display:'flex', justifyContent:'space-between', marginTop:5 }}>
                       <span style={{ fontSize:9, color:G.green, fontWeight:700 }}>{api.gratis}</span>
@@ -843,9 +813,13 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
               </div>
               <input style={{ ...S.inp, fontFamily:'monospace' }} type="text" placeholder={APIS_IA.find(a=>a.id===apiIA)?.ph} value={keyIA} onChange={e=>setKeyIA(e.target.value)} />
 
+              <div style={{ height:1, background:G.border, margin:'12px 0' }} />
+              <label style={S.lbl}>Chave Tavily (opcional, busca imagem de capa na pesquisa)</label>
+              <input style={{ ...S.inp, fontFamily:'monospace' }} type="text" placeholder="tvly-..." value={keyTavily} onChange={e=>setKeyTavily(e.target.value)} />
+
               {keyTrans && keyIA && (
-                <div style={{ background:'rgba(34,211,160,0.08)', border:'1px solid rgba(34,211,160,0.2)', borderRadius:8, padding:'8px 12px', marginBottom:10, fontSize:12, color:G.green }}>
-                  ✅ Chaves carregadas do banco — prontas para usar
+                <div style={{ background:'rgba(63,179,127,0.12)', border:'1px solid rgba(63,179,127,0.12)', borderRadius:8, padding:'8px 12px', marginBottom:10, fontSize:12, color:G.green }}>
+                  ✅ Chaves carregadas, prontas para usar
                 </div>
               )}
               <button onClick={salvarChaves} disabled={savingKeys} style={{ ...S.btnGrn, width:'100%', opacity:savingKeys?0.6:1 }}>
@@ -863,9 +837,9 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
             { id:'manual' as Mode,   icon:'✏️', label:'Manual',           desc:'Você escreve tudo' },
           ]).map(m => (
             <button key={m.id} onClick={() => setMode(m.id)}
-              style={{ padding:'14px 10px', borderRadius:12, border:'none', cursor:'pointer', fontFamily:'inherit', textAlign:'center', background:mode===m.id?'rgba(232,184,75,0.08)':G.surface, outline:mode===m.id?`1px solid rgba(232,184,75,0.35)`:`1px solid ${G.border}` }}>
+              style={{ padding:'14px 10px', borderRadius:12, border:'none', cursor:'pointer', fontFamily:'inherit', textAlign:'center', background:mode===m.id?'rgba(255,255,255,0.06)':G.surface, outline:mode===m.id?`1px solid rgba(255,255,255,0.06)`:`1px solid ${G.border}` }}>
               <div style={{ fontSize:20, marginBottom:4 }}>{m.icon}</div>
-              <div style={{ fontFamily:"'Barlow Condensed',sans-serif", fontWeight:900, fontSize:12, color:mode===m.id?G.gold:G.text, textTransform:'uppercase', letterSpacing:'0.5px', marginBottom:2 }}>{m.label}</div>
+              <div style={{ fontFamily:DISP, fontWeight:900, fontSize:12, color:mode===m.id?G.gold:G.text, textTransform:'uppercase', letterSpacing:'0.5px', marginBottom:2 }}>{m.label}</div>
               <div style={{ fontSize:10, color:G.dim, lineHeight:1.4 }}>{m.desc}</div>
             </button>
           ))}
@@ -876,7 +850,7 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
           <div style={S.card}>
             <div style={S.head}><span style={S.secTit}>▶ YouTube → Ruud Gullit Jr.</span></div>
             <div style={S.body}>
-              <div style={{ background:'rgba(79,126,248,0.06)', border:'1px solid rgba(79,126,248,0.15)', borderRadius:8, padding:'9px 12px', marginBottom:12, fontSize:12, color:G.blue, lineHeight:1.5 }}>
+              <div style={{ background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.06)', borderRadius:8, padding:'9px 12px', marginBottom:12, fontSize:12, color:G.blue, lineHeight:1.5 }}>
                 Se a transcrição falhar ou não tiver chave configurada, o agente de pesquisa busca informações sobre o tema do vídeo e o Ruud escreve com base nisso — sem inventar.
               </div>
               <label style={S.lbl}>Link do YouTube</label>
@@ -889,15 +863,15 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
               </button>
               <Msg msg={ytMsg} type={ytMsgType} />
 
-              {ytPublicado && <div style={{ textAlign:'center', padding:'1.5rem', color:G.green, fontFamily:"'Barlow Condensed',sans-serif", fontWeight:900, fontSize:20, textTransform:'uppercase' }}>🎉 Publicado!</div>}
+              {ytPublicado && <div style={{ textAlign:'center', padding:'1.5rem', color:G.green, fontFamily:DISP, fontWeight:900, fontSize:20, textTransform:'uppercase' }}>🎉 Publicado!</div>}
             </div>
           </div>
         )}
 
         {/* YouTube — editor de resultado */}
         {mode === 'youtube' && ytConteudo && !ytPublicado && (
-          <div style={{ ...S.card, border:`1px solid rgba(232,184,75,0.3)` }}>
-            <div style={{ ...S.head, background:'rgba(232,184,75,0.05)' }}>
+          <div style={{ ...S.card, border:`1px solid rgba(255,255,255,0.06)` }}>
+            <div style={{ ...S.head, background:'rgba(255,255,255,0.06)' }}>
               <span style={{ ...S.secTit, color:G.gold }}>✏️ Revise antes de publicar</span>
               <span style={{ fontSize:10, color:G.dim }}>edite o que quiser</span>
             </div>
@@ -931,7 +905,7 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
             <div style={S.body}>
               <label style={S.lbl}>Tema / Assunto</label>
               <textarea style={{ ...S.inp, minHeight:80, resize:'vertical' }} placeholder={'Ex: melhores atacantes update 4.4\nEx: novidades patch eFootball\nEx: épicos mais usados no ranked'} value={pQuery} onChange={e=>setPQuery(e.target.value)} />
-              <div style={{ background:'rgba(79,126,248,0.06)', border:`1px solid rgba(79,126,248,0.15)`, borderRadius:8, padding:'9px 12px', marginBottom:12, fontSize:12, color:G.blue, lineHeight:1.5 }}>
+              <div style={{ background:'rgba(255,255,255,0.06)', border:`1px solid rgba(255,255,255,0.06)`, borderRadius:8, padding:'9px 12px', marginBottom:12, fontSize:12, color:G.blue, lineHeight:1.5 }}>
                 🔍 Varre <strong>Reddit</strong> (r/eFootball, r/pesmobile, r/PES), <strong>Konami oficial</strong>, <strong>Steam News</strong>, <strong>Google News</strong> e <strong>YouTube</strong> — Ruud escreve baseado no que a comunidade está falando de verdade.
               </div>
               <label style={S.lbl}>Categoria</label>
@@ -942,15 +916,15 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
               </button>
               <Msg msg={pMsg} type={pMsgType} />
 
-              {pPublicado && <div style={{ textAlign:'center', padding:'1.5rem', color:G.green, fontFamily:"'Barlow Condensed',sans-serif", fontWeight:900, fontSize:20, textTransform:'uppercase' }}>🎉 Publicado!</div>}
+              {pPublicado && <div style={{ textAlign:'center', padding:'1.5rem', color:G.green, fontFamily:DISP, fontWeight:900, fontSize:20, textTransform:'uppercase' }}>🎉 Publicado!</div>}
             </div>
           </div>
         )}
 
         {/* Pesquisa — editor de resultado */}
         {mode === 'pesquisa' && pConteudo && !pPublicado && (
-          <div style={{ ...S.card, border:`1px solid rgba(232,184,75,0.3)` }}>
-            <div style={{ ...S.head, background:'rgba(232,184,75,0.05)' }}>
+          <div style={{ ...S.card, border:`1px solid rgba(255,255,255,0.06)` }}>
+            <div style={{ ...S.head, background:'rgba(255,255,255,0.06)' }}>
               <span style={{ ...S.secTit, color:G.gold }}>✏️ Revise antes de publicar</span>
               <span style={{ fontSize:10, color:G.dim }}>edite o que quiser</span>
             </div>
@@ -995,7 +969,7 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
                 {mRevisando ? '🤖 Revisando...' : '🤖 Corrigir e melhorar com Ruud Gullit Jr.'}
               </button>
               {mPublicado
-                ? <div style={{ textAlign:'center', padding:'1rem', color:G.green, fontFamily:"'Barlow Condensed',sans-serif", fontWeight:900, fontSize:16, textTransform:'uppercase' }}>🎉 Publicado!</div>
+                ? <div style={{ textAlign:'center', padding:'1rem', color:G.green, fontFamily:DISP, fontWeight:900, fontSize:16, textTransform:'uppercase' }}>🎉 Publicado!</div>
                 : <button onClick={publicarManual} disabled={mLoading} style={{ ...S.btnGld, width:'100%', opacity:mLoading?0.6:1 }}>
                     {mLoading ? 'Publicando...' : '✅ Publicar no site'}
                   </button>

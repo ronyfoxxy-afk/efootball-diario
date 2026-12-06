@@ -1,197 +1,102 @@
-import { supabase } from '@/lib/supabase'
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
-import { formatDate, cleanPostContent, readingTime, extractSources, detectFormations } from '@/lib/utils'
-import FormationDiagram from '@/components/FormationDiagram'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import Shell, { ext, Play } from '@/components/fskate/Shell'
+import FormationDiagram from '@/components/FormationDiagram'
+import { supabase } from '@/lib/supabase'
+import { formatDate, cleanPostContent, readingTime, extractSources, detectFormations } from '@/lib/utils'
+import { tipoDoPost, youtubeId, TUTORIAL_TAG } from '@/lib/content'
 
 export const revalidate = 60
 
-export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params
-  const { data: post } = await supabase
-    .from('posts').select('*, categories(*)')
-    .eq('slug', slug).eq('status', 'published').single()
+async function load(slug: string) {
+  const { data } = await supabase.from('posts').select('*, categories(*)').eq('slug', slug).eq('status', 'published').maybeSingle()
+  return data
+}
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const post = await load((await params).slug)
+  if (!post) return {}
+  return {
+    title: `${post.title} · FSKATE GAMES`,
+    description: post.summary || undefined,
+    openGraph: { title: post.title, description: post.summary || undefined, images: post.cover_image ? [post.cover_image] : undefined },
+  }
+}
+
+const host = (u: string) => { try { return new URL(u).hostname.replace('www.', '') } catch { return u } }
+
+/* eslint-disable @next/next/no-img-element */
+export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
+  const post = await load((await params).slug)
   if (!post) notFound()
 
+  const tutorial = tipoDoPost(post) === 'tutorial'
+  const vid = youtubeId(post.source_url) || (tutorial ? youtubeId(post.content) : null)
   const { body, signature } = cleanPostContent(post.content || '')
   const minutes = readingTime(body)
-  const sources = extractSources(body)
+  const sources = extractSources(body).filter(u => !vid || youtubeId(u) !== vid)
 
-  // Detecta TODAS as formações táticas citadas (ex: 4-3-3, 4-2-3-1)
-  // e divide o corpo em segmentos, inserindo um diagrama após o parágrafo de cada menção
-  const formations = detectFormations(body)
+  // Diagrama tático depois do parágrafo que cita cada formação (ex.: 4-3-3)
+  const formations = tutorial ? [] : detectFormations(body)
   const segments: { text: string; formation: string | null }[] = []
   let cursor = 0
-  for (const f of formations) {
-    segments.push({ text: body.slice(cursor, f.splitAt), formation: f.formation })
-    cursor = f.splitAt
-  }
+  for (const f of formations) { segments.push({ text: body.slice(cursor, f.splitAt), formation: f.formation }); cursor = f.splitAt }
   segments.push({ text: body.slice(cursor), formation: null })
 
+  const tags = (post.tags || []).filter((t: string) => t && t !== TUTORIAL_TAG)
+
   return (
-    <div style={{ minHeight: '100vh', background: '#09090b' }}>
-      <Navbar />
-
-      <main style={{ maxWidth: 780, margin: '0 auto', padding: '1.5rem 1rem 3rem' }}>
-
-        {/* Categoria badge */}
-        {post.categories && (
-          <Link href={`/categoria/${post.categories.slug}`} style={{ textDecoration: 'none' }}>
-            <span style={{
-              background: post.categories.color + '18', color: post.categories.color,
-              border: `1px solid ${post.categories.color}33`,
-              fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 4,
-              letterSpacing: '1.2px', textTransform: 'uppercase',
-            }}>
-              {post.categories.name}
-            </span>
-          </Link>
-        )}
-
-        {/* Título */}
-        <h1 style={{
-          fontFamily: "'Barlow Condensed',sans-serif", fontSize: 30, fontWeight: 900,
-          color: '#fff', textTransform: 'uppercase', letterSpacing: '0.5px',
-          margin: '12px 0 10px', lineHeight: 1.1,
-        }}>
-          {post.title}
-        </h1>
-
-        {/* Meta */}
-        <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', marginBottom: '1.25rem', paddingBottom: '1rem', borderBottom: '1px solid #1d1d20' }}>
-          <span style={{ fontSize: 12, color: '#52525b', display: 'flex', alignItems: 'center', gap: 5 }}>
-            📅 {formatDate(post.published_at || post.created_at)}
-          </span>
-          <span style={{ fontSize: 12, color: '#52525b', display: 'flex', alignItems: 'center', gap: 5 }}>
-            ⏱️ {minutes} min de leitura
-          </span>
-          {post.auto_published && (
-            <span style={{ fontSize: 10, color: '#22d3a0', background: 'rgba(34,211,160,0.08)', padding: '2px 8px', borderRadius: 4, fontWeight: 700, letterSpacing: '0.8px' }}>AUTO</span>
-          )}
+    <Shell current={tutorial ? 'tutoriais' : 'noticias'}>
+      <article className="wrap"><div className="article">
+        <div className="meta">
+          {tutorial
+            ? <Link className="pill" href="/tutoriais">Tutorial</Link>
+            : post.categories && <Link className="pill" href={`/categoria/${post.categories.slug}`}>{post.categories.name}</Link>}
+          <span>{formatDate(post.published_at || post.created_at)}</span>
+          <span>{minutes} min de leitura</span>
         </div>
+        <h1>{post.title}</h1>
+        {post.summary && <p className="lede">{post.summary.replace(/^\*+\s*/, '').replace(/\*+$/, '')}</p>}
 
-        {/* Imagem de capa */}
-        {post.cover_image && (
-          <figure style={{ margin: '0 0 1.5rem' }}>
-            <div style={{ borderRadius: 12, overflow: 'hidden', border: '1px solid #1d1d20', background: '#111115' }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={post.cover_image}
-                alt={post.title}
-                style={{ width: '100%', height: 'auto', display: 'block' }}
-              />
-            </div>
-          </figure>
-        )}
-
-        {/* Resumo / lead destacado */}
-        {post.summary && (
-          <div style={{ marginBottom: '1.75rem' }}>
-            <p style={{ fontSize: 10, color: '#52525b', fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase', margin: '0 0 6px' }}>
-              Resumo
-            </p>
-            <div style={{
-              background: '#111115', borderRadius: 10,
-              padding: '1rem 1.25rem',
-            }}>
-              <p style={{
-                fontSize: 16, color: '#e4e4e7', lineHeight: 1.7, margin: 0,
-                fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic',
-              }}>
-                {post.summary.replace(/^\*+\s*/, '').replace(/\*+$/, '')}
-              </p>
-            </div>
+        {vid ? (
+          <div className="embed">
+            <iframe src={`https://www.youtube-nocookie.com/embed/${vid}`} title={post.title} loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
           </div>
-        )}
+        ) : post.cover_image && <img className="cover" src={post.cover_image} alt="" />}
 
-        {/* Corpo do artigo — markdown renderizado, com diagrama após cada formação citada */}
         {body && (
-          <div className="article-body" style={{ marginBottom: '1.5rem' }}>
+          <div className={tutorial ? 'md steps' : 'md'}>
             {segments.map((seg, i) => (
               <div key={i}>
-                {seg.text && (
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                    {seg.text}
-                  </ReactMarkdown>
-                )}
+                {seg.text && <ReactMarkdown remarkPlugins={[remarkGfm]}>{seg.text}</ReactMarkdown>}
                 {seg.formation && <FormationDiagram formation={seg.formation} />}
               </div>
             ))}
           </div>
         )}
 
-        {/* Fontes e referências — cards */}
-        {(sources.length > 0 || post.source_url) && (
-          <div style={{ borderTop: '1px solid #1d1d20', paddingTop: '1.2rem', marginBottom: '1.5rem' }}>
-            <p style={{ fontSize: 10, color: '#52525b', fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase', margin: '0 0 10px' }}>
-              Fontes e referências
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {sources.map((url, i) => {
-                let label = url
-                try { label = new URL(url).hostname.replace('www.', '') } catch {}
-                return (
-                  <a key={i} href={url} target="_blank" rel="noopener noreferrer"
-                    style={{
-                      display: 'flex', alignItems: 'center', gap: 10,
-                      background: '#111115', border: '1px solid #1d1d20', borderRadius: 10,
-                      padding: '10px 14px', textDecoration: 'none', color: '#e4e4e7',
-                      fontSize: 13, fontWeight: 600, transition: 'border-color 0.15s',
-                    }}>
-                    <span style={{ fontSize: 14 }}>🔗</span>
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
-                  </a>
-                )
-              })}
-              {post.source_url && (
-                <a href={post.source_url} target="_blank" rel="noopener noreferrer"
-                  style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap',
-                    background: '#111115', border: '1px solid #1d1d20', borderRadius: 10,
-                    padding: '10px 14px', textDecoration: 'none', color: '#4f7ef8',
-                    fontSize: 13, fontWeight: 600,
-                  }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ fontSize: 14 }}>🔗</span>
-                    Fonte original
-                  </span>
-                  {signature && (
-                    <span style={{ fontSize: 11, color: '#52525b', fontWeight: 400, whiteSpace: 'nowrap' }}>
-                      {signature.replace(/^_+|_+$/g, '')}
-                    </span>
-                  )}
-                </a>
-              )}
-            </div>
+        {vid && (
+          <div className="acts" style={{ marginTop: 32 }}>
+            <a className="btn p" href={`https://www.youtube.com/watch?v=${vid}`} {...ext}><Play />Ver no YouTube</a>
           </div>
         )}
 
-        {/* Assinatura (caso não haja source_url mas exista signature) */}
-        {!post.source_url && signature && (
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.5rem' }}>
-            <span style={{ fontSize: 11, color: '#52525b' }}>
-              {signature.replace(/^_+|_+$/g, '')}
-            </span>
+        {(sources.length > 0 || (post.source_url && !vid)) && (
+          <div className="srcs">
+            <span className="k">Fontes e referências</span>
+            {sources.map((u: string) => <a className="card" href={u} {...ext} key={u}><span>{host(u)}</span><span aria-hidden="true">›</span></a>)}
+            {post.source_url && !vid && <a className="card" href={post.source_url} {...ext}><span>Fonte original · {host(post.source_url)}</span><span aria-hidden="true">›</span></a>}
           </div>
         )}
+        {signature && <p style={{ color: 'var(--mut)', fontSize: 13, marginTop: 16 }}>{signature.replace(/^_+|_+$/g, '')}</p>}
+        {tags.length > 0 && <div className="tags">{tags.map((t: string) => <span className="pill" key={t}>#{t}</span>)}</div>}
 
-        {/* Tags */}
-        {post.tags && post.tags.length > 0 && (
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: '1.5rem' }}>
-            {post.tags.filter((t: string) => t).map((tag: string) => (
-              <span key={tag} style={{ background: '#111115', border: '1px solid #1d1d20', color: '#52525b', padding: '4px 12px', borderRadius: 20, fontSize: 11 }}>#{tag}</span>
-            ))}
-          </div>
-        )}
-
-        <Link href="/" style={{ fontSize: 12, color: '#52525b', textDecoration: 'none', fontWeight: 600, letterSpacing: '0.5px' }}>← Voltar</Link>
-      </main>
-      <Footer />
-    </div>
+        <Link className="back" href={tutorial ? '/tutoriais' : '/noticias'}>← {tutorial ? 'Todos os tutoriais' : 'Todas as notícias'}</Link>
+      </div></article>
+    </Shell>
   )
 }

@@ -4,6 +4,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import HeroCarousel from '@/components/fskate/HeroCarousel'
 import Shell, { YT, TIKTOK, ext, Play } from '@/components/fskate/Shell'
+import { VideoCard } from '@/components/fskate/Cards'
+import { getVideosDoSite } from '@/lib/site-data'
+
+// Os vídeos vêm do canal no YouTube e são atualizados a cada 30 min.
+export const revalidate = 1800
 
 export const metadata: Metadata = {
   title: 'FSKATE GAMES: terror, Resident Evil e eFootball',
@@ -26,11 +31,6 @@ const SLIDES = [
     p: ['Ver no TikTok', TIKTOK], s: ['Página do eFootball', '/efootball'], img: 'f4', wide: true },
 ]
 
-const VIDEOS = [
-  ['Tutorial', 'rI0Q_rilAVU', 'Resident Evil Code Veronica HD 60FPS + widescreen e dublado PT-BR no PCSX2', 'cv'],
-  ['Análise', 'bCEnbKTQHbY', 'Resident Evil Outbreak virou RE4?!', 're4'],
-  ['Live', 'K9OoebYh8Mw', 'Maratona Outbreak #1 · Será que sobrevivemos a Raccoon City?', 'lv'],
-]
 
 const ICONS: Record<string, string> = {
   yt: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
@@ -53,7 +53,8 @@ const LINKS = [
 const isExt = (u: string) => u.startsWith('http')
 
 /* eslint-disable @next/next/no-img-element */
-export default function Home() {
+export default async function Home() {
+  const { videos } = await getVideosDoSite()
   return (
     <Shell current="home">
       <HeroCarousel total={SLIDES.length}>
@@ -91,14 +92,9 @@ export default function Home() {
 
       <section className="band" id="videos">
         <div className="wrap">
-          <div className="head rv"><h2 className="t">Assista no canal</h2><a className="btn s" href={`${YT}/videos`} {...ext}>Ver todos</a></div>
+          <div className="head rv"><h2 className="t">Assista no canal</h2><Link className="btn s" href="/videos">Ver todos</Link></div>
           <div className="grid row">
-            {VIDEOS.map(([tag, id, name, img], n) => (
-              <a className="vid rv" style={{ '--d': `${n * 0.1}s` } as React.CSSProperties} href={`https://www.youtube.com/watch?v=${id}`} {...ext} key={id}>
-                <img src={`/fskate/${img}.webp`} alt="" loading="lazy" />
-                <div className="m"><span className="tag">{tag}</span><span className="n">{name}</span></div>
-              </a>
-            ))}
+            {videos.slice(0, 3).map((v, n) => <VideoCard v={v} n={n} key={v.id} />)}
           </div>
         </div>
       </section>
