@@ -50,7 +50,7 @@ Minimalista, com fundo carvão neutro. O vermelho é só destaque. As imagens fi
 3. Sobre: logo e frase de apresentação, mais "✝ Jesus te ama!"
 4. Vídeos: 3 destaques e o botão "Ver todos"
 5. **FSKATE eFootball**: categoria integrada ao FSKATE GAMES, com link para o TikTok @fskategames. **Obrigatória e nunca remover.**
-6. Comunidade: botão LivePix e links para YouTube, TikTok, Twitch, WhatsApp, Discord, Spotify e Downloads
+6. Comunidade: botão LivePix e links para YouTube, TikTok (@fskategames), Twitch, Discord, Spotify e Downloads. **Sem WhatsApp no site** (pedido do Matheus em 06/12/2026, inclusive o botão flutuante)
 7. Rodapé
 
 ## Animações

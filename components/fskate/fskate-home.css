@@ -147,7 +147,6 @@
  .fsk .lead{margin-bottom:24px}
  .fsk .acts .btn{flex:1 1 auto}
  .fsk .ctrl{bottom:24px}
- .fsk .ctrl .wrap{padding-right:88px}
  .fsk .band{padding:56px 0}
  .fsk .head{margin-bottom:24px}
  .fsk .grid.row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(5vw,16px);gap:16px;margin:0 calc(-1 * max(5vw,16px));padding:0 max(5vw,16px) 8px;scrollbar-width:none}
