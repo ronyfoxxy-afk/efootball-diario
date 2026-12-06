@@ -6,6 +6,9 @@
 
 ## Arquivos que seguem este padrão
 - `app/page.tsx`: página inicial
+- `app/efootball/page.tsx`: página FSKATE eFootball
+- `components/fskate/Shell.tsx`: header, rodapé e fontes usados pela home e pela página do eFootball
+- `components/fskate/Reveal.tsx`: animação de entrada ao rolar a página
 - `components/fskate/HeroCarousel.tsx`: carrossel do hero
 - `components/fskate/fskate-home.css`: todo o CSS da home, isolado dentro de `.fsk`, então não afeta as outras páginas
 - `public/fskate/*.webp`: logo, recortes dos personagens e capas dos vídeos
@@ -47,8 +50,14 @@ Minimalista, com fundo carvão neutro. O vermelho é só destaque. As imagens fi
 3. Sobre: logo e frase de apresentação, mais "✝ Jesus te ama!"
 4. Vídeos: 3 destaques e o botão "Ver todos"
 5. **FSKATE eFootball**: categoria integrada ao FSKATE GAMES, com link para o TikTok @fskategames. **Obrigatória e nunca remover.**
-6. Comunidade: botão LivePix e links para YouTube, TikTok, Twitch, WhatsApp, Discord, Spotify e Downloads
+6. Comunidade: botão LivePix e links para YouTube, TikTok (@fskategames), Twitch, Discord, Spotify e Downloads. **Sem WhatsApp no site** (pedido do Matheus em 06/12/2026, inclusive o botão flutuante)
 7. Rodapé
+
+## Animações
+- Hero: o texto sobe, o círculo aparece e o personagem flutua devagar
+- Seções: entram suavemente ao rolar (classe `.rv`)
+- Hover: botões e cards sobem 2 a 4px
+- Se o aparelho estiver com "reduzir movimento" ligado, as animações são desligadas
 
 ## O que não fazer
 - Fundo vermelho em blocos grandes

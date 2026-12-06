@@ -3,7 +3,7 @@
 // Carrossel do hero da home FSKATE GAMES (padrão visual: ver SITE_DESIGN.md).
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
-export default function HeroCarousel({ children, total }: { children: ReactNode; total: number }) {
+export default function HeroCarousel({ children, total, id = 'topo' }: { children: ReactNode; total: number; id?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const [i, setI] = useState(0)
 
@@ -32,10 +32,17 @@ export default function HeroCarousel({ children, total }: { children: ReactNode;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // marca o slide visível para disparar a animação de entrada do texto e da figura
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    Array.from(el.children).forEach((c, n) => c.classList.toggle('on', n === i))
+  }, [i])
+
   const pad = (n: number) => String(n).padStart(2, '0')
 
   return (
-    <section className="hero" id="topo" aria-roledescription="carrossel" aria-label="Destaques">
+    <section className="hero" id={id} aria-roledescription="carrossel" aria-label="Destaques">
       <div
         className="slides"
         ref={ref}

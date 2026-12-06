@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import './globals.css'
-import WhatsAppButton from '@/components/WhatsAppButton'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://efootball-news.vercel.app'),
@@ -31,7 +30,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {children}
-        <WhatsAppButton />
       </body>
     </html>
   )
