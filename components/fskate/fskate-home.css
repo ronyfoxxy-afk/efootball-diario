@@ -82,7 +82,7 @@
 .fsk .split .intro{margin-bottom:32px}
 @media(max-width:760px){.fsk .split{grid-template-columns:minmax(0,1fr);gap:24px}}
 
-.fsk .links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.fsk .links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .fsk .lk{display:flex;align-items:center;gap:16px;text-decoration:none;padding:16px;min-height:80px;transition:border-color .2s}
 .fsk .lk:hover{border-color:rgba(255,255,255,.22)}
 .fsk .lk .ic{width:var(--h);height:var(--h);border-radius:50%;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--ink)}

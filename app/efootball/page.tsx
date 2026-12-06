@@ -116,9 +116,9 @@ export default async function EfootballPage() {
             <h2 className="t">Jogue com a gente</h2>
           </div>
           <div>
-            <p className="intro">Entre no grupo pra saber quando a live começa e quando a fila do Co-op abre. Se quiser fortalecer o canal, o LivePix aparece na live.</p>
+            <p className="intro">Siga o @fskategames no TikTok pra saber quando a live começa e entre no Discord pra jogar junto. Se quiser fortalecer o canal, o LivePix aparece na live.</p>
             <div className="acts">
-              <a className="btn p" href="https://chat.whatsapp.com/LWhqROJ5fyf3WTOFjMPXGp?mode=gi_t" {...ext}>Grupo no WhatsApp</a>
+              <a className="btn p" href={TIKTOK} {...ext}><Play />Seguir @fskategames</a>
               <a className="btn s" href="https://discord.gg/mENV9mpGn3" {...ext}>Discord</a>
               <a className="btn s" href="https://livepix.gg/fskategames" {...ext}>Apoiar no LivePix</a>
             </div>

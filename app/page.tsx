@@ -36,7 +36,6 @@ const ICONS: Record<string, string> = {
   yt: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
   tt: '<path d="M14 3v11a3 3 0 1 1-3-3M14 3c.5 2.5 2.5 4 5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   tw: '<path d="M5 3h15v11l-5 5h-4l-3 3v-3H5zM11 8v4M15 8v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
-  wa: '<path d="M4 20l1.5-4A8 8 0 1 1 9 19.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   dc: '<path d="M7 7c3-1.5 7-1.5 10 0l2 9c-2 2-4 2.5-5 2.5l-1-2h-2l-1 2c-1 0-3-.5-5-2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9.5" cy="12.5" r="1.2" fill="currentColor"/><circle cx="14.5" cy="12.5" r="1.2" fill="currentColor"/>',
   sp: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 9.5c3-1 6.5-.6 9 1M8 12.8c2.5-.7 5-.4 7 .8M8.5 15.8c2-.5 3.8-.3 5.2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
   bl: '<path d="M12 3v12M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -44,9 +43,8 @@ const ICONS: Record<string, string> = {
 
 const LINKS = [
   ['yt', 'YouTube', 'Canal principal', YT],
-  ['tt', 'TikTok', 'FSKATE eFootball ao vivo', TIKTOK],
+  ['tt', 'TikTok', '@fskategames · eFootball ao vivo', TIKTOK],
   ['tw', 'Twitch', 'fskate_games', 'https://www.twitch.tv/fskate_games'],
-  ['wa', 'WhatsApp', 'Grupo da comunidade', 'https://chat.whatsapp.com/LWhqROJ5fyf3WTOFjMPXGp?mode=gi_t'],
   ['dc', 'Discord', 'Servidor FSKATE PLAY', 'https://discord.gg/mENV9mpGn3'],
   ['sp', 'Spotify', 'Playlist das lives', 'https://spotify.link/CeWiQhEek0b'],
   ['bl', 'Downloads', 'Mods, patches e tutoriais', 'https://fskategames.blogspot.com'],
