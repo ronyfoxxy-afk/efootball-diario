@@ -100,3 +100,80 @@
 .fsk .foot nav{display:flex;gap:16px;flex-wrap:wrap}
 .fsk .foot nav a{text-decoration:none}
 .fsk .foot nav a:hover{color:var(--ink)}
+
+/* ── Animações (v2, 06/12/2026) ── */
+@keyframes fsk-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes fsk-pop{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+@keyframes fsk-fig{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes fsk-float{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes fsk-glow{0%,100%{box-shadow:0 40px 100px rgba(209,38,46,.18)}50%{box-shadow:0 40px 120px rgba(209,38,46,.34)}}
+.fsk .slide.on .txt>*{animation:fsk-up .7s cubic-bezier(.2,.7,.2,1) both}
+.fsk .slide.on .txt>:nth-child(2){animation-delay:.08s}
+.fsk .slide.on .txt>:nth-child(3){animation-delay:.16s}
+.fsk .slide.on .txt>:nth-child(4){animation-delay:.24s}
+.fsk .slide.on .sun{animation:fsk-pop .8s cubic-bezier(.2,.7,.2,1) both,fsk-glow 5s ease-in-out .8s infinite}
+.fsk .slide.on .moon{animation:fsk-pop .8s .2s cubic-bezier(.2,.7,.2,1) both}
+.fsk .slide.on .fig{animation:fsk-fig .9s .1s cubic-bezier(.2,.7,.2,1) both,fsk-float 6s ease-in-out 1s infinite}
+.fsk[data-anim] .rv{opacity:0;transform:translateY(32px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.fsk[data-anim] .rv.in{opacity:1;transform:none}
+.fsk .btn{transition:background .2s,border-color .2s,transform .2s}
+.fsk .btn:hover{transform:translateY(-2px)}
+.fsk .btn:active{transform:translateY(0) scale(.98)}
+.fsk .lk{transition:border-color .2s,transform .2s,background .2s}
+.fsk .lk:hover{transform:translateY(-3px);background:#222}
+.fsk .lk .ar{transition:transform .2s}
+.fsk .lk:hover .ar{transform:translateX(4px);color:var(--ink)}
+.fsk .vid img{transition:transform .4s}
+.fsk .vid:hover img{transform:scale(1.02)}
+.fsk .nav a{position:relative}
+.fsk .nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:12px;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.fsk .nav a:hover::after,.fsk .nav a[aria-current=page]::after{transform:scaleX(1)}
+.fsk .nav a[aria-current=page]{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){
+ .fsk *,.fsk *::before,.fsk *::after{animation:none!important}
+ .fsk[data-anim] .rv{opacity:1;transform:none}
+}
+
+/* ── Celular (v2) ── */
+@media(max-width:760px){
+ .fsk .bar{min-height:64px}
+ .fsk .logo{font-size:22px}.fsk .logo img{height:32px}
+ .fsk .bar .btn{height:40px;padding:0 16px;font-size:14px}
+ .fsk .nav{overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;scrollbar-width:none;margin:0 -16px 4px;padding:0 4px}
+ .fsk .nav::-webkit-scrollbar{display:none}
+ .fsk .nav a{height:40px;flex:none}
+ .fsk .nav a::after{bottom:8px}
+ .fsk .slide .wrap{padding-block:24px 104px}
+ .fsk .lead{margin-bottom:24px}
+ .fsk .acts .btn{flex:1 1 auto}
+ .fsk .ctrl{bottom:24px}
+ .fsk .ctrl .wrap{padding-right:88px}
+ .fsk .band{padding:56px 0}
+ .fsk .head{margin-bottom:24px}
+ .fsk .grid.row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(5vw,16px);gap:16px;margin:0 calc(-1 * max(5vw,16px));padding:0 max(5vw,16px) 8px;scrollbar-width:none}
+ .fsk .grid.row::-webkit-scrollbar{display:none}
+ .fsk .grid.row>*{flex:0 0 80%;scroll-snap-align:start}
+ .fsk .links{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .fsk .lk{flex-direction:column;align-items:flex-start;gap:12px;min-height:0}
+ .fsk .lk .ar{display:none}
+ .fsk .foot .wrap{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:360px){.fsk .links{grid-template-columns:minmax(0,1fr)}.fsk .lk{flex-direction:row;align-items:center}}
+
+/* ── Página FSKATE eFootball ── */
+.fsk .ef-hero .wrap{min-height:min(560px,calc(100vh - 72px));padding-block:48px 64px}
+.fsk .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fsk .stat{padding:24px}
+.fsk .stat b{display:block;font:clamp(32px,4vw,44px)/1 var(--disp);letter-spacing:1px;margin-bottom:8px}
+.fsk .stat span{color:var(--mut);font-size:14px}
+.fsk .post{text-decoration:none;display:flex;flex-direction:column;overflow:hidden;transition:transform .2s,border-color .2s}
+.fsk .post:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.22)}
+.fsk .post .im{aspect-ratio:16/9;background:#1a1a1a center/cover no-repeat}
+.fsk .post .m{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.fsk .post .n{font-weight:600;font-size:15px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fsk .post .tm{font-size:13px;color:var(--mut);margin-top:auto}
+.fsk .chips{display:flex;gap:8px;flex-wrap:wrap}
+.fsk .chips a{height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);display:inline-flex;align-items:center;font-size:14px;font-weight:500;text-decoration:none;color:var(--soft);transition:border-color .2s,color .2s}
+.fsk .chips a:hover{border-color:rgba(255,255,255,.4);color:var(--ink)}
+.fsk .empty{padding:32px;color:var(--mut)}
+@media(max-width:760px){.fsk .stats{grid-template-columns:minmax(0,1fr)}.fsk .ef-hero .wrap{min-height:0;padding-block:24px 48px}}
