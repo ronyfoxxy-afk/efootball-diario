@@ -1,205 +1,176 @@
-import { supabase } from '@/lib/supabase'
-import Navbar from '@/components/Navbar'
-import PostCard from '@/components/PostCard'
-import Footer from '@/components/Footer'
-import LivePixBanner from '@/components/LivePixBanner'
+// Home oficial FSKATE GAMES: padrão visual aprovado pelo Matheus em 06/12/2026.
+// A APARÊNCIA desta página segue o SITE_DESIGN.md da raiz. Não alterar sem aprovação do Matheus.
+import type { Metadata } from 'next'
 import Link from 'next/link'
-import type { Post } from '@/lib/supabase'
-import { timeAgo } from '@/lib/utils'
+import { Bebas_Neue, Montserrat } from 'next/font/google'
+import HeroCarousel from '@/components/fskate/HeroCarousel'
+import '@/components/fskate/fskate-home.css'
 
-export const revalidate = 60
+const bebas = Bebas_Neue({ weight: '400', subsets: ['latin'], variable: '--font-bebas', display: 'swap' })
+const mont = Montserrat({ weight: ['400', '500', '600', '700'], subsets: ['latin'], variable: '--font-mont', display: 'swap' })
 
-async function getSiteSettings() {
-  try {
-    const { data } = await supabase.from('site_settings').select('key,value')
-    if (!data) return {}
-    return Object.fromEntries(data.map((r: any) => [r.key, r.value !== 'false']))
-  } catch { return {} }
+export const metadata: Metadata = {
+  title: 'FSKATE GAMES: terror, Resident Evil e eFootball',
+  description: 'Gameplays de terror, lives de Resident Evil, tutoriais de jogos retrô em HD e FSKATE eFootball ao vivo todo dia.',
 }
 
-// Extrai um "ID" base da imagem para detectar duplicatas (ex: variações
-// de tamanho do mesmo vídeo do YouTube: hq720, sddefault, maxresdefault, etc.)
-function imageKey(url?: string | null): string | null {
-  if (!url) return null
-  // YouTube thumbnails: /vi/<ID>/<variant>.jpg
-  const yt = url.match(/\/vi\/([\w-]+)\//)
-  if (yt) return `yt:${yt[1]}`
-  // Demais URLs: usa a própria URL como chave (ignorando querystring)
-  return url.split('?')[0]
-}
+const YT = 'https://www.youtube.com/@FSKATEGAMES'
+const TIKTOK = 'https://www.tiktok.com/@fskategames'
 
-// Remove cover_image de posts cuja imagem (mesma origem/ID) já apareceu
-// num post anterior na lista, evitando repetição visual na home.
-function dedupeCoverImages(posts: Post[]): Post[] {
-  const seen = new Set<string>()
-  return posts.map((p: any) => {
-    const key = imageKey(p.cover_image)
-    if (key) {
-      if (seen.has(key)) {
-        return { ...p, cover_image: null }
-      }
-      seen.add(key)
-    }
-    return p
-  })
-}
-
-async function getPosts() {
-  const { data } = await supabase
-    .from('posts').select('*, categories(*)')
-    .eq('status', 'published')
-    .order('published_at', { ascending: false, nullsFirst: false })
-    .order('created_at', { ascending: false })
-    .limit(20)
-  if (!data) return []
-  // Prioriza post marcado como destaque (featured)
-  const featured = data.find((p: any) => p.featured)
-  let ordered: Post[]
-  if (featured) {
-    const resto = data.filter((p: any) => !p.featured)
-    ordered = [featured, ...resto].slice(0, 13) as Post[]
-  } else {
-    ordered = data.slice(0, 13) as Post[]
-  }
-  return dedupeCoverImages(ordered)
-}
-
-const badge = (color: string, name: string) => (
-  <span style={{
-    background: color + '18', color, border: `1px solid ${color}33`,
-    fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 4,
-    letterSpacing: '1.2px', textTransform: 'uppercase' as const,
-    display: 'inline-block', marginBottom: 6,
-  }}>{name}</span>
+const Play = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
 )
 
-export default async function Home() {
-  const [posts, settings] = await Promise.all([getPosts(), getSiteSettings()])
-  const hero = posts[0]
-  const sideItems = posts.slice(1, 4)
-  const grid = posts.slice(4)
-  const showCoop = settings['show_coop'] !== false
-  const showLivepix = settings['show_livepix_banner'] !== false
+const SLIDES = [
+  { kick: 'Terror, survival horror e clássicos', title: 'FSKATE GAMES', h1: true,
+    lead: 'Gameplays de terror, lives de Resident Evil e tutoriais de jogos retrô em HD.',
+    p: ['Assistir agora', YT], s: ['Conheça o canal', '#sobre'], img: 'f1', wide: true },
+  { kick: 'Tutoriais em PT-BR', title: 'RE clássico em HD',
+    lead: 'Code Veronica e Outbreak no PCSX2, em widescreen, com texturas em HD e dublados em português.',
+    p: ['Ver o tutorial', 'https://www.youtube.com/watch?v=rI0Q_rilAVU'], s: ['Downloads', 'https://fskategames.blogspot.com'], img: 'f2' },
+  { kick: 'Ao vivo', title: 'Lives de terror',
+    lead: 'Maratonas de Resident Evil e outros jogos de terror ao vivo, com o chat junto.',
+    p: ['Ver as lives', `${YT}/streams`], s: ['Twitch', 'https://www.twitch.tv/fskate_games'], img: 'f3' },
+  { kick: 'FSKATE eFootball', title: 'eFootball ao vivo',
+    lead: 'Lives diárias e gameplays de eFootball no TikTok. A parte de futebol do FSKATE GAMES.',
+    p: ['Ver no TikTok', TIKTOK], s: ['Saiba mais', '#efootball'], img: 'f4', wide: true },
+]
 
+const VIDEOS = [
+  ['Tutorial', 'rI0Q_rilAVU', 'Resident Evil Code Veronica HD 60FPS + widescreen e dublado PT-BR no PCSX2', 'cv'],
+  ['Análise', 'bCEnbKTQHbY', 'Resident Evil Outbreak virou RE4?!', 're4'],
+  ['Live', 'K9OoebYh8Mw', 'Maratona Outbreak #1 · Será que sobrevivemos a Raccoon City?', 'lv'],
+]
+
+const ICONS: Record<string, string> = {
+  yt: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
+  tt: '<path d="M14 3v11a3 3 0 1 1-3-3M14 3c.5 2.5 2.5 4 5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  tw: '<path d="M5 3h15v11l-5 5h-4l-3 3v-3H5zM11 8v4M15 8v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  wa: '<path d="M4 20l1.5-4A8 8 0 1 1 9 19.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  dc: '<path d="M7 7c3-1.5 7-1.5 10 0l2 9c-2 2-4 2.5-5 2.5l-1-2h-2l-1 2c-1 0-3-.5-5-2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9.5" cy="12.5" r="1.2" fill="currentColor"/><circle cx="14.5" cy="12.5" r="1.2" fill="currentColor"/>',
+  sp: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 9.5c3-1 6.5-.6 9 1M8 12.8c2.5-.7 5-.4 7 .8M8.5 15.8c2-.5 3.8-.3 5.2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  bl: '<path d="M12 3v12M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+}
+
+const LINKS = [
+  ['yt', 'YouTube', 'Canal principal', YT],
+  ['tt', 'TikTok', 'FSKATE eFootball ao vivo', TIKTOK],
+  ['tw', 'Twitch', 'fskate_games', 'https://www.twitch.tv/fskate_games'],
+  ['wa', 'WhatsApp', 'Grupo da comunidade', 'https://chat.whatsapp.com/LWhqROJ5fyf3WTOFjMPXGp?mode=gi_t'],
+  ['dc', 'Discord', 'Servidor FSKATE PLAY', 'https://discord.gg/mENV9mpGn3'],
+  ['sp', 'Spotify', 'Playlist das lives', 'https://spotify.link/CeWiQhEek0b'],
+  ['bl', 'Downloads', 'Mods, patches e tutoriais', 'https://fskategames.blogspot.com'],
+]
+
+const ext = { target: '_blank', rel: 'noopener' } as const
+const isExt = (u: string) => u.startsWith('http')
+
+/* eslint-disable @next/next/no-img-element */
+export default function Home() {
   return (
-    <div style={{ minHeight: '100vh', background: '#09090b' }}>
-      <Navbar />
-      <main style={{ maxWidth: 1160, margin: '0 auto', padding: '1.25rem 1rem' }}>
-
-        {showLivepix && <div style={{ marginBottom: '1rem' }}><LivePixBanner /></div>}
-
-        {/* ── HERO ── */}
-        {posts.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '4rem 1rem', color: '#52525b', borderRadius: 14, border: '1px solid #1d1d20', background: '#111115', marginBottom: '1rem' }}>
-            <div style={{ fontSize: 40, marginBottom: 12, opacity: 0.2 }}>⚽</div>
-            <p style={{ fontFamily: "'Barlow Condensed',sans-serif", fontSize: 20, fontWeight: 900, color: '#71717a', textTransform: 'uppercase' }}>Nenhuma notícia ainda</p>
-            <p style={{ fontSize: 13, marginTop: 6 }}>As primeiras notícias chegam em breve!</p>
-          </div>
-        ) : (
-          <div className="hero-grid" style={{ marginBottom: '1rem' }}>
-            {hero && (
-              <Link href={`/post/${hero.slug}`} style={{ textDecoration: 'none' }}>
-                <div className="card-hover" style={{
-                  position: 'relative', borderRadius: 14, overflow: 'hidden',
-                  border: '1px solid #1d1d20', cursor: 'pointer',
-                  display: 'flex', flexDirection: 'column',
-                }}>
-                  {/* Imagem hero — proporcional com altura máxima */}
-                  {hero.cover_image ? (
-                    <div style={{ position: 'relative', width: '100%' }}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={hero.cover_image}
-                        alt={hero.title}
-                        style={{ width: '100%', height: 'auto', display: 'block', maxHeight: 340, objectFit: 'cover' }}
-                      />
-                      {/* Overlay gradiente sobre a imagem */}
-                      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(9,9,11,0.97) 0%, rgba(9,9,11,0.45) 50%, rgba(9,9,11,0.1) 100%)' }} />
-                      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 120, background: 'linear-gradient(to top,rgba(79,126,248,0.08),transparent)', pointerEvents: 'none' }} />
-                      {/* Conteúdo sobre a imagem */}
-                      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '1.25rem', zIndex: 2 }}>
-                        <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 0 }}>
-                          {(hero as any).featured && (
-                            <span style={{ background: 'rgba(232,184,75,0.2)', color: '#fbe900', border: '1px solid rgba(232,184,75,0.4)', fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 4, letterSpacing: '1.2px', textTransform: 'uppercase' as const }}>⭐ DESTAQUE</span>
-                          )}
-                          {hero.categories && badge(hero.categories.color, hero.categories.name)}
-                        </div>
-                        <h2 style={{ fontFamily: "'Barlow Condensed',sans-serif", fontSize: 26, fontWeight: 900, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 8, lineHeight: 1.1, marginTop: 6 }}>
-                          {hero.title}
-                        </h2>
-                        {hero.summary && (
-                          <p style={{ fontSize: 13, color: '#a1a1aa', lineHeight: 1.55, marginBottom: 6, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                            {hero.summary}
-                          </p>
-                        )}
-                        <span style={{ fontSize: 11, color: '#52525b' }}>{timeAgo(hero.published_at || hero.created_at)}</span>
-                      </div>
-                    </div>
-                  ) : (
-                    /* Sem imagem: card com fundo sólido */
-                    <div style={{ background: 'linear-gradient(135deg,#0d0820 0%,#091428 50%,#0a1a0d 100%)', minHeight: 280, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '1.25rem' }}>
-                      {hero.categories && badge(hero.categories.color, hero.categories.name)}
-                      <h2 style={{ fontFamily: "'Barlow Condensed',sans-serif", fontSize: 26, fontWeight: 900, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 8, lineHeight: 1.1 }}>
-                        {hero.title}
-                      </h2>
-                      {hero.summary && (
-                        <p style={{ fontSize: 13, color: '#a1a1aa', lineHeight: 1.55, marginBottom: 6 }}>{hero.summary}</p>
-                      )}
-                      <span style={{ fontSize: 11, color: '#52525b' }}>{timeAgo(hero.published_at || hero.created_at)}</span>
-                    </div>
-                  )}
-                </div>
-              </Link>
-            )}
-
-            {/* Side items */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {sideItems.map(post => (
-                <Link key={post.id} href={`/post/${post.slug}`} style={{ textDecoration: 'none', flex: 1 }}>
-                  <div className="card-hover" style={{ background: '#111115', border: '1px solid #1d1d20', borderRadius: 12, padding: 10, display: 'flex', gap: 10, cursor: 'pointer', height: '100%' }}>
-                    {post.cover_image && (
-                      <div style={{ width: 72, height: 72, borderRadius: 8, background: `url(${post.cover_image}) center/cover`, flexShrink: 0, border: '1px solid #1d1d20' }} />
-                    )}
-                    <div style={{ minWidth: 0 }}>
-                      {post.categories && badge(post.categories.color, post.categories.name)}
-                      <p style={{ fontFamily: "'Barlow Condensed',sans-serif", fontSize: 14, fontWeight: 700, color: '#e4e4e7', margin: '2px 0 3px', lineHeight: 1.2, textTransform: 'uppercase', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{post.title}</p>
-                      <p style={{ fontSize: 10, color: '#52525b' }}>{timeAgo(post.published_at || post.created_at)}</p>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ── GRID NOTÍCIAS ── */}
-        {grid.length > 0 && (
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.875rem' }}>
-              <h2 style={{ fontFamily: "'Barlow Condensed',sans-serif", fontSize: 20, fontWeight: 900, color: '#e4e4e7', textTransform: 'uppercase', letterSpacing: 1 }}>Últimas Notícias</h2>
-              <Link href="/categoria/noticias" style={{ fontSize: 12, color: '#4f7ef8', textDecoration: 'none', fontWeight: 600 }}>Ver todas →</Link>
-            </div>
-            <div className="grid-news">
-              {grid.map(post => <PostCard key={post.id} post={post} />)}
-            </div>
-          </div>
-        )}
-
-        {/* ── CO-OP ── */}
-        {showCoop && (
-        <div style={{ marginBottom: 10 }}>
-          <Link href="/coop" style={{ textDecoration: 'none' }}>
-            <div className="card-hover" style={{ background: '#111115', border: '1px solid #1d1d20', borderLeft: '3px solid #4f7ef8', borderRadius: '0 12px 12px 0', padding: '1rem' }}>
-              <p style={{ fontSize: 9, color: '#4f7ef8', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', marginBottom: 3 }}>Ao Vivo</p>
-              <h3 style={{ fontFamily: "'Barlow Condensed',sans-serif", fontSize: 18, fontWeight: 900, color: '#fff', textTransform: 'uppercase', marginBottom: 2 }}>🎮 Co-op 3x3</h3>
-              <p style={{ fontSize: 12, color: '#52525b' }}>Jogue com o FSKATE</p>
-            </div>
-          </Link>
+    <div className={`fsk ${bebas.variable} ${mont.variable}`}>
+      <header className="top">
+        <div className="wrap bar">
+          <a className="logo" href="#topo" aria-label="FSKATE GAMES, início"><img src="/fskate/logo.webp" alt="" />FSKATE GAMES</a>
+          <nav className="nav" aria-label="Seções">
+            <a href="#sobre">Sobre</a>
+            <a href="#videos">Vídeos</a>
+            <a href="#efootball">eFootball</a>
+            <a href="#contato">Contato</a>
+          </nav>
+          <a className="btn p" href={`${YT}?sub_confirmation=1`} {...ext}>Inscreva-se</a>
         </div>
-        )}
+      </header>
 
-      </main>
-      <Footer />
+      <HeroCarousel total={SLIDES.length}>
+        {SLIDES.map((s, n) => (
+          <article className="slide" aria-label={`${n + 1} de ${SLIDES.length}`} key={s.title}>
+            <div className="wrap">
+              <div className="txt">
+                <p className="kick">{s.kick}</p>
+                {s.h1 ? <h1>{s.title}</h1> : <h2>{s.title}</h2>}
+                <p className="lead">{s.lead}</p>
+                <div className="acts">
+                  <a className="btn p" href={s.p[1]} {...ext}><Play />{s.p[0]}</a>
+                  <a className="btn s" href={s.s[1]} {...(isExt(s.s[1]) ? ext : {})}>{s.s[0]}</a>
+                </div>
+              </div>
+              <div className="art" aria-hidden="true">
+                <div className="sun" /><div className="moon" />
+                <img className={s.wide ? 'fig wide' : 'fig'} src={`/fskate/${s.img}.webp`} alt="" />
+              </div>
+            </div>
+          </article>
+        ))}
+      </HeroCarousel>
+
+      <section className="band" id="sobre">
+        <div className="wrap about">
+          <img className="mark" src="/fskate/logo.webp" alt="Logo do FSKATE GAMES: skatista em cima de um controle" />
+          <div>
+            <p className="kick">Sobre o canal</p>
+            <p className="state">Gameplays de terror, survival horror e clássicos. Lives de Resident Evil, tutoriais de jogos retrô em HD e eFootball todo dia.</p>
+            <p className="faith">✝ Jesus te ama!</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="band" id="videos">
+        <div className="wrap">
+          <div className="head"><h2 className="t">Assista no canal</h2><a className="btn s" href={`${YT}/videos`} {...ext}>Ver todos</a></div>
+          <div className="grid">
+            {VIDEOS.map(([tag, id, name, img]) => (
+              <a className="vid" href={`https://www.youtube.com/watch?v=${id}`} {...ext} key={id}>
+                <img src={`/fskate/${img}.webp`} alt="" loading="lazy" />
+                <div className="m"><span className="tag">{tag}</span><span className="n">{name}</span></div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="band" id="efootball">
+        <div className="wrap split">
+          <div>
+            <p className="kick">Parte do FSKATE GAMES</p>
+            <h2 className="t">FSKATE eFootball</h2>
+          </div>
+          <div>
+            <p className="intro">Lives diárias e gameplays de eFootball no TikTok, notícias do jogo e Co-op com a mesma comunidade do canal.</p>
+            <div className="acts">
+              <a className="btn p" href={TIKTOK} {...ext}><Play />Assistir no TikTok</a>
+              <Link className="btn s" href="/categoria/noticias">Notícias</Link>
+              <Link className="btn s" href="/coop">Co-op 3x3</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="band" id="contato">
+        <div className="wrap">
+          <div className="head"><h2 className="t">Junte-se à comunidade</h2><a className="btn p" href="https://livepix.gg/fskategames" {...ext}>Apoiar no LivePix</a></div>
+          <div className="links">
+            {LINKS.map(([k, name, sub, url]) => (
+              <a className="lk card" href={url} {...ext} key={k}>
+                <span className="ic"><svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[k] }} /></span>
+                <span><b>{name}</b><span className="s2">{sub}</span></span>
+                <span className="ar" aria-hidden="true">›</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="foot"><div className="wrap">
+        <span className="logo"><img src="/fskate/logo.webp" alt="" />FSKATE GAMES</span>
+        <nav aria-label="Rodapé">
+          <Link href="/sobre">Sobre</Link>
+          <Link href="/contato">Contato</Link>
+          <Link href="/privacidade">Privacidade</Link>
+          <Link href="/termos">Termos</Link>
+        </nav>
+        <span>© 2026 FSKATE GAMES · Todos os direitos reservados</span>
+      </div></footer>
     </div>
   )
 }
