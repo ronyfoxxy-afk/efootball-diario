@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'FSKATE GAMES',
   description: 'Gameplays de terror, Resident Evil, tutoriais de jogos retrô em HD e FSKATE eFootball: notícias e Co-op ao vivo.',
   icons: {
-    icon: '/favicon.ico',
+    icon: [{ url: '/icon.png', type: 'image/png' }],
     apple: '/apple-touch-icon.png',
   },
   openGraph: {
