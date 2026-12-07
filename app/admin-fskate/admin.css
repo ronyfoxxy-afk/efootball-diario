@@ -10,7 +10,7 @@
 .adm .shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
 .adm .side{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
 .adm .brand{display:flex;align-items:center;gap:10px;font:24px/1 var(--disp);letter-spacing:1px;padding:0 8px 20px}
-.adm .brand img{height:32px;width:auto}
+.adm .brand img{height:36px;width:auto}
 .adm .brand small{display:block;font:600 11px/1 var(--body);letter-spacing:.5px;color:var(--mut);margin-top:4px}
 .adm .nav a,.adm .nav button{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;color:var(--mut);font:500 14px/1 var(--body);background:none;border:0;width:100%;cursor:pointer;text-align:left}
 .adm .nav a:hover,.adm .nav button:hover{color:var(--ink);background:rgba(255,255,255,.04)}
@@ -18,7 +18,7 @@
 .adm .nav svg{width:18px;height:18px;flex:none}
 .adm .nav .sep{height:1px;background:var(--line);margin:12px 4px}
 .adm .side .foot{margin-top:auto}
-.adm .main{padding:32px clamp(16px,4vw,48px) 64px;max-width:1200px;width:100%}
+.adm .main{padding:32px clamp(16px,4vw,48px) 64px;max-width:1200px;width:100%;min-width:0;margin-inline:auto;box-sizing:border-box}
 .adm .topbar{display:none}
 @media(max-width:900px){
  .adm .shell{grid-template-columns:minmax(0,1fr)}
