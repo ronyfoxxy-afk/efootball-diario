@@ -26,7 +26,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     window.location.href = '/admin-login'
   }
 
-  const brand = <span className="brand"><img src="/fskate/logo-mark.png" alt="" /><span>FSKATE<small>Painel</small></span></span>
+  const brand = <span className="brand"><img src="/fskate/logo.webp" alt="" /><span>FSKATE<small>Painel</small></span></span>
 
   return (
     <ToastProvider>
