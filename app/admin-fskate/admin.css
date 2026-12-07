@@ -18,7 +18,7 @@
 .adm .nav svg{width:18px;height:18px;flex:none}
 .adm .nav .sep{height:1px;background:var(--line);margin:12px 4px}
 .adm .side .foot{margin-top:auto}
-.adm .main{padding:32px clamp(16px,4vw,48px) 64px;max-width:1200px;width:100%}
+.adm .main{padding:32px clamp(16px,4vw,48px) 64px;max-width:1200px;width:100%;min-width:0;margin-inline:auto;box-sizing:border-box}
 .adm .topbar{display:none}
 @media(max-width:900px){
  .adm .shell{grid-template-columns:minmax(0,1fr)}

@@ -1,34 +1,26 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { api as adminApi, useToast } from '../_ui/ui'
-
-// Cores do padrão FSKATE (SITE_DESIGN.md). Vermelho só em botões e destaques.
-const G = {
-  bg: '#121212', surface: '#1e1e1e', surface2: '#171717',
-  border: 'rgba(255,255,255,.08)', border2: 'rgba(255,255,255,.16)',
-  text: '#f2f2f2', muted: '#cfcfcf', dim: '#9c9c9c',
-  gold: '#d1262e', green: '#3fb37f', red: '#e5393f', blue: '#cfcfcf',
-}
-const DISP = "var(--font-bebas),'Bebas Neue',sans-serif"
+import { api as adminApi, useToast, ImageField, Ic } from '../_ui/ui'
+import Link from 'next/link'
 
 const APIS_TRANS = [
-  { id: 'supadata', nome: 'Supadata',  desc: 'Melhor opção — direto do YouTube', gratis: '100/mês grátis', cor: G.green, link: 'https://supadata.ai',                                                                     ph: 'sup_...',          how: 'supadata.ai → Sign up → API → Create Key' },
-  { id: 'rapidapi', nome: 'RapidAPI',  desc: 'Plano gratuito disponível',         gratis: '100/mês grátis', cor: G.blue,  link: 'https://rapidapi.com/solid-api-solid-api-default/api/youtube-transcript3', ph: 'sua-rapid-api-key', how: 'rapidapi.com → Subscribe Free → Get Key' },
+  { id: 'supadata', nome: 'Supadata',  desc: 'Melhor opção — direto do YouTube', gratis: '100/mês grátis', link: 'https://supadata.ai',                                                                     ph: 'sup_...',          how: 'supadata.ai → Sign up → API → Create Key' },
+  { id: 'rapidapi', nome: 'RapidAPI',  desc: 'Plano gratuito disponível',         gratis: '100/mês grátis',  link: 'https://rapidapi.com/solid-api-solid-api-default/api/youtube-transcript3', ph: 'sua-rapid-api-key', how: 'rapidapi.com → Subscribe Free → Get Key' },
   { id: 'kome',     nome: 'Kome AI',   desc: 'Transcrição + resumo automático',   gratis: 'Plano gratuito', cor: '#8b5cf6', link: 'https://kome.ai',                                                                      ph: 'km_...',           how: 'kome.ai → Sign up → Settings → API Key' },
 ]
 const APIS_IA = [
-  { id: 'groq',    nome: 'Groq',          desc: 'Ultra rápido — llama-3.3 grátis', gratis: '14.400/dia grátis', cor: G.green,   link: 'https://console.groq.com',              ph: 'gsk_...',  how: 'console.groq.com → API Keys → Create API Key' },
-  { id: 'gemini',  nome: 'Google Gemini', desc: 'Gemini Flash (versão mais recente)',     gratis: '15 req/min grátis', cor: G.blue,    link: 'https://aistudio.google.com/apikey',    ph: 'AIza...', how: 'aistudio.google.com → Get API key' },
-  { id: 'cohere',  nome: 'Cohere',        desc: 'Command R — ótimo para PT',       gratis: '1000/mês grátis',   cor: G.gold,    link: 'https://dashboard.cohere.com/api-keys', ph: 'co_...',   how: 'dashboard.cohere.com → API Keys → New Trial Key' },
+  { id: 'groq',    nome: 'Groq',          desc: 'Ultra rápido — llama-3.3 grátis', gratis: '14.400/dia grátis',   link: 'https://console.groq.com',              ph: 'gsk_...',  how: 'console.groq.com → API Keys → Create API Key' },
+  { id: 'gemini',  nome: 'Google Gemini', desc: 'Gemini Flash (versão mais recente)',     gratis: '15 req/min grátis',    link: 'https://aistudio.google.com/apikey',    ph: 'AIza...', how: 'aistudio.google.com → Get API key' },
+  { id: 'cohere',  nome: 'Cohere',        desc: 'Command R — ótimo para PT',       gratis: '1000/mês grátis',    link: 'https://dashboard.cohere.com/api-keys', ph: 'co_...',   how: 'dashboard.cohere.com → API Keys → New Trial Key' },
   { id: 'mistral', nome: 'Mistral AI',    desc: 'Mistral 7B — rápido e preciso',   gratis: 'Plano gratuito',    cor: '#ec4899', link: 'https://console.mistral.ai/api-keys',   ph: 'mis_...',  how: 'console.mistral.ai → API Keys → Create new key' },
 ]
 const CATS = [
-  { slug: 'noticias',          name: 'Notícias',     color: G.muted   },
+  { slug: 'noticias',          name: 'Notícias' },
   { slug: 'eventos',           name: 'Eventos',      color: '#10b981' },
-  { slug: 'atualizacoes',      name: 'Atualizações', color: G.blue    },
-  { slug: 'campanhas',         name: 'Campanhas',    color: G.gold    },
+  { slug: 'atualizacoes',      name: 'Atualizações' },
+  { slug: 'campanhas',         name: 'Campanhas' },
   { slug: 'guias',             name: 'Guias',        color: '#8b5cf6' },
-  { slug: 'vazamentos-rumores',name: 'Vazamentos',   color: G.red     },
+  { slug: 'vazamentos-rumores',name: 'Vazamentos' },
   { slug: 'top-rank',          name: 'Top Rank',     color: '#f97316' },
 ]
 
@@ -92,17 +84,6 @@ CONTEUDO:
 [texto revisado em markdown, com pelo menos 2 subtítulos ## se o conteúdo permitir]`
 
 type Mode = 'youtube' | 'manual' | 'pesquisa'
-
-const S: any = {
-  inp:    { width:'100%', background:G.surface2, border:`1px solid ${G.border2}`, borderRadius:12, padding:'11px 14px', color:G.text, fontSize:14, fontFamily:'inherit', outline:'none', boxSizing:'border-box' as const, marginBottom:10 },
-  lbl:    { fontSize:13, color:G.muted, fontWeight:600, marginBottom:6, display:'block' },
-  card:   { background:G.surface, border:`1px solid ${G.border}`, borderRadius:16, overflow:'hidden', marginBottom:12 },
-  head:   { padding:'11px 16px', borderBottom:`1px solid ${G.border}`, display:'flex', justifyContent:'space-between', alignItems:'center' },
-  body:   { padding:'16px' },
-  btnGrn: { background:G.gold, color:'#fff', border:'none', borderRadius:999, height:44, padding:'0 22px', fontSize:14, fontWeight:600, cursor:'pointer', fontFamily:'inherit' },
-  btnGld: { background:'transparent', color:G.text, border:`1px solid ${G.border2}`, borderRadius:999, height:44, padding:'0 22px', fontSize:14, fontWeight:600, cursor:'pointer', fontFamily:'inherit' },
-  secTit: { fontFamily:DISP, fontSize:22, letterSpacing:'1px', color:G.text },
-}
 
 export default function RadarIA() {
   const [mode, setMode] = useState<Mode>('youtube')
@@ -655,330 +636,197 @@ Seja preciso. Separe claramente o que é oficial do que é rumor.`
     setMLoading(false)
     if (error) { showToast('❌ '+error.message); return }
     setMPublicado(true)
-    setTimeout(() => { setMTitulo(''); setMResumo(''); setMConteudo(''); setMImagem(''); setMFonte(''); setMPublicado(false) }, 3000)
   }
 
-  // ── Componente de imagem: upload + URL ──
-  const ImagePicker = ({ val, set, label = 'Imagem de capa' }: { val:string, set:(v:string)=>void, label?:string }) => {
-    const [tab, setTabImg] = useState<'url'|'upload'>('url')
-    const [uploading, setUploading] = useState(false)
-
-    async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
-      const file = e.target.files?.[0]
-      if (!file) return
-      setUploading(true)
-      try {
-        const fd = new FormData(); fd.append('file', file)
-        const d = await adminApi<{ url: string }>('/api/admin/upload', { method: 'POST', body: fd })
-        set(d.url)
-      } catch (e) {
-        showToast('❌ ' + (e as Error).message)
-      }
-      setUploading(false)
-    }
-
-    return (
-      <div style={{ marginBottom:12 }}>
-        <label style={S.lbl}>{label}</label>
-        <div style={{ display:'flex', gap:6, marginBottom:8 }}>
-          {(['url','upload'] as const).map(t => (
-            <button key={t} onClick={() => setTabImg(t)}
-              style={{ padding:'5px 12px', borderRadius:6, border:'none', cursor:'pointer', fontFamily:'inherit', fontSize:10, fontWeight:700, letterSpacing:'0.8px', textTransform:'uppercase' as const,
-                background: tab===t ? 'rgba(255,255,255,0.06)' : G.surface2,
-                color: tab===t ? G.gold : G.muted,
-                outline: tab===t ? `1px solid rgba(255,255,255,0.06)` : `1px solid ${G.border}` }}>
-              {t === 'url' ? '🔗 Link' : '📁 Upload'}
-            </button>
-          ))}
-          {val && <button onClick={() => set('')} style={{ padding:'5px 10px', borderRadius:6, border:'none', cursor:'pointer', background:'rgba(248,113,113,0.08)', color:G.red, fontSize:10, fontWeight:700, textTransform:'uppercase' as const }}>✕ Remover</button>}
-        </div>
-        {tab === 'url' ? (
-          <input className="input-anim" style={S.inp} placeholder="https://..." value={val} onChange={e => set(e.target.value)} />
-        ) : (
-          <div style={{ border:`2px dashed ${G.border2}`, borderRadius:8, padding:'16px', textAlign:'center', cursor:'pointer', background:G.surface2, position:'relative' as const }}>
-            <input type="file" accept="image/*" onChange={handleUpload}
-              style={{ position:'absolute', inset:0, opacity:0, cursor:'pointer', width:'100%', height:'100%' }} />
-            <div style={{ fontSize:24, marginBottom:4 }}>🖼️</div>
-            <div style={{ fontSize:12, color:G.muted, fontWeight:600 }}>
-              {uploading ? 'Enviando...' : 'Clique ou arraste uma imagem'}
-            </div>
-            <div style={{ fontSize:10, color:G.dim, marginTop:3 }}>JPG, PNG, WebP — máx 5MB</div>
-          </div>
-        )}
-        {val && val.length > 10 && (
-          <div style={{ borderRadius:8, overflow:'hidden', border:`1px solid ${G.border}`, marginTop:8 }}>
-            <img src={val} alt="preview" style={{ width:'100%', height:'auto', display:'block', maxHeight:180, objectFit:'cover', background:G.surface2 }} />
-          </div>
-        )}
-      </div>
-    )
-  }
-
-  const CatBtns = ({ val, set }: { val:string, set:(v:string)=>void }) => (
-    <div style={{ display:'flex', flexWrap:'wrap', gap:5, marginBottom:12 }}>
-      {CATS.map(c => (
-        <button key={c.slug} onClick={() => set(c.slug)}
-          style={{ padding:'5px 10px', borderRadius:6, border:'none', cursor:'pointer', fontFamily:'inherit', fontSize:10, fontWeight:700, letterSpacing:'0.8px', textTransform:'uppercase',
-            background: val===c.slug ? c.color+'22' : G.surface2,
-            color: val===c.slug ? c.color : G.muted,
-            outline: val===c.slug ? `1px solid ${c.color}55` : `1px solid ${G.border}` }}>
-          {c.name}
-        </button>
-      ))}
-    </div>
-  )
-
-  const StatusBtns = ({ val, set }: { val:'published'|'draft', set:(v:'published'|'draft')=>void }) => (
-    <div style={{ display:'flex', gap:8, marginBottom:12 }}>
-      {(['published','draft'] as const).map(s => (
-        <button key={s} onClick={() => set(s)}
-          style={{ flex:1, padding:'10px', borderRadius:8, border:'none', cursor:'pointer', fontFamily:DISP, fontWeight:700, fontSize:12, letterSpacing:'1px', textTransform:'uppercase',
-            background: val===s ? (s==='published'?G.gold:G.text) : G.surface2,
-            color: val===s ? (s==='published'?'#fff':'#121212') : G.muted }}>
-          {s==='published' ? '✅ Publicar' : '◻ Rascunho'}
-        </button>
-      ))}
-    </div>
-  )
-
-  const Msg = ({ msg, type }: { msg:string, type:'ok'|'err'|'info' }) => msg ? (
-    <div style={{ fontSize:12, color: type==='err'?G.red:type==='ok'?G.green:G.blue, marginBottom:10, lineHeight:1.5 }}>{msg}</div>
-  ) : null
-
-  const Spinner = () => (
-    <span style={{ width:14, height:14, border:'2px solid rgba(0,0,0,.3)', borderTopColor:'rgba(0,0,0,.8)', borderRadius:'50%', display:'inline-block', animation:'spin .7s linear infinite', marginRight:8 }} />
-  )
+  const MODOS = [
+    { id:'youtube' as Mode,  label:'A partir de um vídeo', desc:'Cole o link: transcreve ou pesquisa o tema' },
+    { id:'pesquisa' as Mode, label:'Tema + pesquisa',      desc:'Reddit, Konami, Steam, Google News e YouTube' },
+    { id:'manual' as Mode,   label:'Texto seu',            desc:'Você escreve e o Ruud revisa' },
+  ]
+  const transAtual = APIS_TRANS.find(a => a.id === apiTrans)
+  const iaAtual = APIS_IA.find(a => a.id === apiIA)
 
   return (
-    <div style={{ color:G.text, paddingBottom:40 }}>
-      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-
-
-      <div className="ph">
+    <div className="stack">
+      <div className="ph" style={{ marginBottom:8 }}>
         <div><h1>Radar IA</h1><p>Ruud Gullit Jr. escreve a notícia a partir de um vídeo, de uma pesquisa ou do seu texto.</p></div>
         <div className="acts">
-          <button className={configOpen ? 'btn p' : 'btn'} onClick={() => setConfigOpen(!configOpen)}>Chaves de API {keyIA ? '✓' : '(configurar)'}</button>
+          <button className={configOpen ? 'btn p' : 'btn'} onClick={() => setConfigOpen(!configOpen)}>
+            {keyIA ? <><span className="pill ok" style={{ height:20 }}><i />Chaves ok</span>Configurar</> : 'Configurar chaves'}
+          </button>
         </div>
       </div>
 
-      <div style={{ maxWidth:760 }}>
+      {!keyIA && keysLoaded && !configOpen && <div className="alert">Falta a chave da IA. Clique em “Configurar chaves” para colar a sua.</div>}
 
-        {/* CONFIG */}
-        {configOpen && (
-          <div style={S.card}>
-            <div style={S.head}>
-              <span style={S.secTit}>⚙️ APIs — Chaves salvas automaticamente</span>
-              <button onClick={() => setConfigOpen(false)} style={{ background:'none',border:'none',color:G.muted,cursor:'pointer',fontSize:18 }}>✕</button>
+      {configOpen && (
+        <section className="card pad stack">
+          <div><h2 className="t" style={{ margin:0 }}>Chaves de API</h2>
+            <p style={{ color:'var(--mut)', fontSize:14, margin:'4px 0 0' }}>Ficam guardadas no servidor. Qualquer IA escolhida escreve como o Ruud Gullit Jr.</p></div>
+
+          <div className="grid2">
+            <div className="stack" style={{ alignContent:'start' }}>
+              <label className="field"><span>IA que escreve o texto</span>
+                <select className="sel" value={apiIA} onChange={e => setApiIA(e.target.value)}>
+                  {APIS_IA.map(a => <option key={a.id} value={a.id}>{a.nome} · {a.gratis}</option>)}
+                </select>
+                {iaAtual && <small>{iaAtual.desc}. Onde pegar: {iaAtual.how}. <a href={iaAtual.link} target="_blank" rel="noopener noreferrer" style={{ textDecoration:'underline' }}>Abrir site</a></small>}
+              </label>
+              <label className="field"><span>Chave da IA</span>
+                <input className="inp" type="password" autoComplete="off" placeholder={iaAtual?.ph} value={keyIA} onChange={e=>setKeyIA(e.target.value)} />
+              </label>
             </div>
-            <div style={S.body}>
-              <div style={{ background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.06)', borderRadius:8, padding:'10px 12px', marginBottom:14, fontSize:12, color:G.gold }}>
-                ℹ️ Todas as IAs se comportam como <strong>Ruud Gullit Jr.</strong> — o mesmo jornalista em qualquer API escolhida.
-              </div>
-
-              <label style={S.lbl}>API de Transcrição (opcional — sem ela usa pesquisa)</label>
-              <div style={{ display:'flex', flexDirection:'column', gap:5, marginBottom:10 }}>
-                {APIS_TRANS.map(api => (
-                  <button key={api.id} onClick={() => setApiTrans(api.id)}
-                    style={{ padding:'9px 12px', borderRadius:8, border:'none', cursor:'pointer', fontFamily:'inherit', textAlign:'left', background:apiTrans===api.id?api.cor+'14':G.surface2, outline:apiTrans===api.id?`1px solid ${api.cor}44`:`1px solid ${G.border}` }}>
-                    <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-                      <span style={{ fontFamily:DISP, fontWeight:700, fontSize:13, color:apiTrans===api.id?api.cor:G.text }}>{api.nome}</span>
-                      <div style={{ display:'flex', gap:6 }}>
-                        <span style={{ fontSize:9, color:G.green, fontWeight:700, background:'rgba(63,179,127,0.12)', padding:'2px 7px', borderRadius:10 }}>{api.gratis}</span>
-                        <a href={api.link} target="_blank" rel="noopener noreferrer" onClick={e=>e.stopPropagation()} style={{ fontSize:9, color:G.blue, fontWeight:700, background:'rgba(255,255,255,0.06)', padding:'2px 7px', borderRadius:10, textDecoration:'none' }}>Pegar key →</a>
-                      </div>
-                    </div>
-                    <div style={{ fontSize:11, color:G.dim, marginTop:2 }}>{api.desc}</div>
-                    {apiTrans===api.id && <div style={{ fontSize:10, color:G.muted, marginTop:5, padding:'4px 8px', background:'rgba(0,0,0,0.2)', borderRadius:5 }}>📋 {api.how}</div>}
-                  </button>
-                ))}
-              </div>
-              <input style={{ ...S.inp, fontFamily:'monospace' }} type="text" placeholder={APIS_TRANS.find(a=>a.id===apiTrans)?.ph+' (deixe vazio para usar só pesquisa)'} value={keyTrans} onChange={e=>setKeyTrans(e.target.value)} />
-
-              <div style={{ height:1, background:G.border, margin:'12px 0' }} />
-
-              <label style={S.lbl}>API de IA — Ruud Gullit Jr. vai usar esta ↓</label>
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:6, marginBottom:10 }}>
-                {APIS_IA.map(api => (
-                  <button key={api.id} onClick={() => setApiIA(api.id)}
-                    style={{ padding:'9px 12px', borderRadius:8, border:'none', cursor:'pointer', fontFamily:'inherit', textAlign:'left', background:apiIA===api.id?api.cor+'14':G.surface2, outline:apiIA===api.id?`1px solid ${api.cor}44`:`1px solid ${G.border}` }}>
-                    <div style={{ fontFamily:DISP, fontWeight:700, fontSize:13, color:apiIA===api.id?api.cor:G.text }}>{api.nome}</div>
-                    <div style={{ fontSize:10, color:G.dim, marginTop:1 }}>{api.desc}</div>
-                    <div style={{ display:'flex', justifyContent:'space-between', marginTop:5 }}>
-                      <span style={{ fontSize:9, color:G.green, fontWeight:700 }}>{api.gratis}</span>
-                      <a href={api.link} target="_blank" rel="noopener noreferrer" onClick={e=>e.stopPropagation()} style={{ fontSize:9, color:G.blue, fontWeight:700, textDecoration:'none' }}>key →</a>
-                    </div>
-                    {apiIA===api.id && <div style={{ fontSize:10, color:G.muted, marginTop:5, padding:'4px 6px', background:'rgba(0,0,0,0.2)', borderRadius:5 }}>📋 {api.how}</div>}
-                  </button>
-                ))}
-              </div>
-              <input style={{ ...S.inp, fontFamily:'monospace' }} type="text" placeholder={APIS_IA.find(a=>a.id===apiIA)?.ph} value={keyIA} onChange={e=>setKeyIA(e.target.value)} />
-
-              <div style={{ height:1, background:G.border, margin:'12px 0' }} />
-              <label style={S.lbl}>Chave Tavily (opcional, busca imagem de capa na pesquisa)</label>
-              <input style={{ ...S.inp, fontFamily:'monospace' }} type="text" placeholder="tvly-..." value={keyTavily} onChange={e=>setKeyTavily(e.target.value)} />
-
-              {keyTrans && keyIA && (
-                <div style={{ background:'rgba(63,179,127,0.12)', border:'1px solid rgba(63,179,127,0.12)', borderRadius:8, padding:'8px 12px', marginBottom:10, fontSize:12, color:G.green }}>
-                  ✅ Chaves carregadas, prontas para usar
-                </div>
-              )}
-              <button onClick={salvarChaves} disabled={savingKeys} style={{ ...S.btnGrn, width:'100%', opacity:savingKeys?0.6:1 }}>
-                {savingKeys ? '💾 Salvando...' : '💾 Salvar chaves (ficam gravadas)'}
-              </button>
+            <div className="stack" style={{ alignContent:'start' }}>
+              <label className="field"><span>Transcrição de vídeo (opcional)</span>
+                <select className="sel" value={apiTrans} onChange={e => setApiTrans(e.target.value)}>
+                  {APIS_TRANS.map(a => <option key={a.id} value={a.id}>{a.nome} · {a.gratis}</option>)}
+                </select>
+                {transAtual && <small>{transAtual.desc}. Onde pegar: {transAtual.how}. <a href={transAtual.link} target="_blank" rel="noopener noreferrer" style={{ textDecoration:'underline' }}>Abrir site</a></small>}
+              </label>
+              <label className="field"><span>Chave da transcrição</span>
+                <input className="inp" type="password" autoComplete="off" placeholder="Vazio = usa só a pesquisa" value={keyTrans} onChange={e=>setKeyTrans(e.target.value)} />
+              </label>
             </div>
           </div>
-        )}
+          <label className="field"><span>Chave Tavily (opcional)</span>
+            <input className="inp" type="password" autoComplete="off" placeholder="tvly-..." value={keyTavily} onChange={e=>setKeyTavily(e.target.value)} />
+            <small>Usada para achar imagem de capa no modo pesquisa.</small>
+          </label>
+          <div className="row" style={{ justifyContent:'flex-end' }}>
+            <button className="btn ghost" onClick={() => setConfigOpen(false)}>Fechar</button>
+            <button className="btn p" onClick={salvarChaves} disabled={savingKeys}>{savingKeys ? <span className="spin" /> : null}Salvar chaves</button>
+          </div>
+        </section>
+      )}
 
-        {/* SELETOR DE MODO */}
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:8, marginBottom:'1rem' }}>
-          {([
-            { id:'youtube' as Mode,  icon:'▶',  label:'YouTube → Post',   desc:'Transcreve ou pesquisa + Ruud escreve' },
-            { id:'pesquisa' as Mode, icon:'🔍', label:'Tema + Pesquisa',  desc:'Varre Reddit, Konami, Steam e Google News' },
-            { id:'manual' as Mode,   icon:'✏️', label:'Manual',           desc:'Você escreve tudo' },
-          ]).map(m => (
-            <button key={m.id} onClick={() => setMode(m.id)}
-              style={{ padding:'14px 10px', borderRadius:12, border:'none', cursor:'pointer', fontFamily:'inherit', textAlign:'center', background:mode===m.id?'rgba(255,255,255,0.06)':G.surface, outline:mode===m.id?`1px solid rgba(255,255,255,0.06)`:`1px solid ${G.border}` }}>
-              <div style={{ fontSize:20, marginBottom:4 }}>{m.icon}</div>
-              <div style={{ fontFamily:DISP, fontWeight:900, fontSize:12, color:mode===m.id?G.gold:G.text, textTransform:'uppercase', letterSpacing:'0.5px', marginBottom:2 }}>{m.label}</div>
-              <div style={{ fontSize:10, color:G.dim, lineHeight:1.4 }}>{m.desc}</div>
+      <div className="grid3">
+        {MODOS.map(m => (
+          <button key={m.id} className={`card quick${mode===m.id ? ' on' : ''}`} onClick={() => setMode(m.id)}
+            style={{ textAlign:'left', cursor:'pointer', font:'inherit', color:'inherit', borderColor: mode===m.id ? 'rgba(255,255,255,.5)' : undefined, background: mode===m.id ? 'var(--card2)' : undefined }}>
+            <span className="ic"><Ic n={m.id==='youtube' ? 'video' : m.id==='pesquisa' ? 'ai' : 'edit'} /></span>
+            <span><b>{m.label}</b><span>{m.desc}</span></span>
+          </button>
+        ))}
+      </div>
+
+      {mode === 'youtube' && (ytPublicado ? <Publicado site={ytStatus==='published'} onNovo={() => { setYtPublicado(false); setYtUrl(''); setYtConteudo(''); setYtTitulo(''); setYtResumo(''); setYtImagem(''); setYtMsg('') }} /> : <>
+        <section className="card pad stack">
+          <h2 className="t" style={{ margin:0 }}>Notícia a partir de um vídeo</h2>
+          <label className="field"><span>Link do YouTube</span>
+            <input className="inp" placeholder="https://www.youtube.com/watch?v=..." value={ytUrl} onChange={e=>setYtUrl(e.target.value)} onKeyDown={e=>e.key==='Enter'&&gerarDoYoutube()} />
+            <small>Se a transcrição falhar ou não tiver chave, o Ruud pesquisa o tema do vídeo e escreve com base nisso, sem inventar.</small>
+          </label>
+          <div className="grid2"><CatSelect val={ytCat} set={setYtCat} /><StatusSeg val={ytStatus} set={setYtStatus} /></div>
+          <Msg msg={ytMsg} type={ytMsgType} />
+          <div className="row" style={{ justifyContent:'flex-end' }}>
+            <button className="btn p" onClick={gerarDoYoutube} disabled={ytLoading || !keysLoaded}>
+              {!keysLoaded ? 'Carregando chaves…' : ytLoading ? <><span className="spin" />Gerando…</> : 'Gerar com o Ruud'}
             </button>
-          ))}
-        </div>
+          </div>
+        </section>
+        {ytConteudo && <Revisao titulo={ytTitulo} setTitulo={setYtTitulo} resumo={ytResumo} setResumo={setYtResumo} conteudo={ytConteudo} setConteudo={setYtConteudo}
+          imagem={ytImagem} setImagem={setYtImagem} cat={ytCat} setCat={setYtCat} status={ytStatus} setStatus={setYtStatus}
+          onDescartar={() => { setYtConteudo(''); setYtTitulo(''); setYtResumo(''); setYtImagem('') }} onPublicar={publicarYt} publicando={ytPublicando}
+          imgHint="Sem imagem, usa a capa do vídeo." />}
+      </>)}
 
-        {/* YOUTUBE */}
-        {mode === 'youtube' && (
-          <div style={S.card}>
-            <div style={S.head}><span style={S.secTit}>▶ YouTube → Ruud Gullit Jr.</span></div>
-            <div style={S.body}>
-              <div style={{ background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.06)', borderRadius:8, padding:'9px 12px', marginBottom:12, fontSize:12, color:G.blue, lineHeight:1.5 }}>
-                Se a transcrição falhar ou não tiver chave configurada, o agente de pesquisa busca informações sobre o tema do vídeo e o Ruud escreve com base nisso — sem inventar.
-              </div>
-              <label style={S.lbl}>Link do YouTube</label>
-              <input className="input-anim" style={S.inp} placeholder="https://www.youtube.com/watch?v=..." value={ytUrl} onChange={e=>setYtUrl(e.target.value)} onKeyDown={e=>e.key==='Enter'&&gerarDoYoutube()} />
-              <label style={S.lbl}>Categoria</label>
-              <CatBtns val={ytCat} set={setYtCat} />
-              <StatusBtns val={ytStatus} set={setYtStatus} />
-              <button onClick={gerarDoYoutube} disabled={ytLoading || !keysLoaded} style={{ ...S.btnGrn, width:'100%', opacity:ytLoading?0.6:1, marginBottom:10, display:'flex', alignItems:'center', justifyContent:'center' }}>
-                {!keysLoaded ? 'Carregando chaves...' : ytLoading ? <><Spinner/>Gerando...</> : '▶ Gerar com Ruud Gullit Jr.'}
-              </button>
-              <Msg msg={ytMsg} type={ytMsgType} />
+      {mode === 'pesquisa' && (pPublicado ? <Publicado site={pStatus==='published'} onNovo={() => { setPPublicado(false); setPQuery(''); setPConteudo(''); setPTitulo(''); setPResumo(''); setPImagem(''); setPMsg('') }} /> : <>
+        <section className="card pad stack">
+          <h2 className="t" style={{ margin:0 }}>Notícia a partir de um tema</h2>
+          <label className="field"><span>Tema ou assunto</span>
+            <textarea className="ta" style={{ minHeight:88 }} placeholder={'Ex.: melhores atacantes do update 4.4\nEx.: novidades do patch do eFootball'} value={pQuery} onChange={e=>setPQuery(e.target.value)} />
+            <small>Busca no Reddit (r/eFootball, r/pesmobile, r/PES), Konami oficial, Steam News, Google News e YouTube.</small>
+          </label>
+          <div className="grid2"><CatSelect val={pCat} set={setPCat} /><StatusSeg val={pStatus} set={setPStatus} /></div>
+          <Msg msg={pMsg} type={pMsgType} />
+          <div className="row" style={{ justifyContent:'flex-end' }}>
+            <button className="btn p" onClick={pesquisarEGerar} disabled={pLoading}>{pLoading ? <><span className="spin" />Pesquisando…</> : 'Pesquisar e escrever'}</button>
+          </div>
+        </section>
+        {pConteudo && <Revisao titulo={pTitulo} setTitulo={setPTitulo} resumo={pResumo} setResumo={setPResumo} conteudo={pConteudo} setConteudo={setPConteudo}
+          imagem={pImagem} setImagem={setPImagem} cat={pCat} setCat={setPCat} status={pStatus} setStatus={setPStatus}
+          onDescartar={() => { setPConteudo(''); setPTitulo(''); setPResumo(''); setPImagem('') }} onPublicar={publicarPesquisa} />}
+      </>)}
 
-              {ytPublicado && <div style={{ textAlign:'center', padding:'1.5rem', color:G.green, fontFamily:DISP, fontWeight:900, fontSize:20, textTransform:'uppercase' }}>🎉 Publicado!</div>}
+      {mode === 'manual' && (mPublicado ? <Publicado site={mStatus==='published'} onNovo={() => { setMTitulo(''); setMResumo(''); setMConteudo(''); setMImagem(''); setMFonte(''); setMPublicado(false) }} /> : (
+        <section className="card pad stack">
+          <h2 className="t" style={{ margin:0 }}>Texto seu</h2>
+          <label className="field"><span>Título</span><input className="inp" placeholder="Título da notícia" value={mTitulo} onChange={e=>setMTitulo(e.target.value)} /></label>
+          <label className="field"><span>Resumo</span><textarea className="ta" style={{ minHeight:72 }} placeholder="Uma ou duas frases" value={mResumo} onChange={e=>setMResumo(e.target.value)} /></label>
+          <label className="field"><span>Texto (Markdown)</span><textarea className="ta code" placeholder={'Texto completo...\n\nUse ## para subtítulos'} value={mConteudo} onChange={e=>setMConteudo(e.target.value)} /></label>
+          <div className="grid2">
+            <ImageField value={mImagem} onChange={setMImagem} />
+            <div className="stack" style={{ alignContent:'start' }}>
+              <CatSelect val={mCat} set={setMCat} />
+              <label className="field"><span>Link da fonte (opcional)</span><input className="inp" placeholder="https://..." value={mFonte} onChange={e=>setMFonte(e.target.value)} /></label>
+              <StatusSeg val={mStatus} set={setMStatus} />
             </div>
           </div>
-        )}
-
-        {/* YouTube — editor de resultado */}
-        {mode === 'youtube' && ytConteudo && !ytPublicado && (
-          <div style={{ ...S.card, border:`1px solid rgba(255,255,255,0.06)` }}>
-            <div style={{ ...S.head, background:'rgba(255,255,255,0.06)' }}>
-              <span style={{ ...S.secTit, color:G.gold }}>✏️ Revise antes de publicar</span>
-              <span style={{ fontSize:10, color:G.dim }}>edite o que quiser</span>
-            </div>
-            <div style={S.body}>
-              <label style={S.lbl}>Título</label>
-              <input className="input-anim" style={S.inp} value={ytTitulo} onChange={e=>setYtTitulo(e.target.value)} />
-              <label style={S.lbl}>Resumo</label>
-              <textarea style={{ ...S.inp, minHeight:60, resize:'vertical' as const }} value={ytResumo} onChange={e=>setYtResumo(e.target.value)} />
-              <label style={S.lbl}>Categoria</label>
-              <CatBtns val={ytCat} set={setYtCat} />
-              <label style={S.lbl}>Conteúdo</label>
-              <textarea style={{ ...S.inp, minHeight:280, resize:'vertical' as const, fontFamily:'monospace', fontSize:13, lineHeight:1.7 }} value={ytConteudo} onChange={e=>setYtConteudo(e.target.value)} />
-              <ImagePicker val={ytImagem} set={setYtImagem} label="Imagem de capa (padrão: thumbnail do YouTube)" />
-              <StatusBtns val={ytStatus} set={setYtStatus} />
-              <div style={{ display:'flex', gap:8 }}>
-                <button onClick={()=>{setYtConteudo('');setYtTitulo('');setYtResumo('');setYtImagem('')}}
-                  style={{ ...S.btnOut, flex:1 }}>✕ Descartar</button>
-                <button onClick={publicarYt} disabled={ytPublicando}
-                  style={{ ...S.btnGrn, flex:2, opacity:ytPublicando?0.6:1 }}>
-                  {ytPublicando ? 'Publicando...' : '✅ Publicar no site'}
-                </button>
-              </div>
-            </div>
+          <div className="row" style={{ justifyContent:'flex-end' }}>
+            <button className="btn" onClick={revisarComRuud} disabled={mRevisando || mLoading}>{mRevisando ? <><span className="spin" />Revisando…</> : 'Revisar com o Ruud'}</button>
+            <button className="btn p" onClick={publicarManual} disabled={mLoading}>{mLoading ? <span className="spin" /> : null}{mStatus==='published' ? 'Publicar no site' : 'Salvar rascunho'}</button>
           </div>
-        )}
-
-        {/* PESQUISA */}
-        {mode === 'pesquisa' && (
-          <div style={S.card}>
-            <div style={S.head}><span style={S.secTit}>🔍 Pesquisa + Ruud Gullit Jr.</span></div>
-            <div style={S.body}>
-              <label style={S.lbl}>Tema / Assunto</label>
-              <textarea style={{ ...S.inp, minHeight:80, resize:'vertical' }} placeholder={'Ex: melhores atacantes update 4.4\nEx: novidades patch eFootball\nEx: épicos mais usados no ranked'} value={pQuery} onChange={e=>setPQuery(e.target.value)} />
-              <div style={{ background:'rgba(255,255,255,0.06)', border:`1px solid rgba(255,255,255,0.06)`, borderRadius:8, padding:'9px 12px', marginBottom:12, fontSize:12, color:G.blue, lineHeight:1.5 }}>
-                🔍 Varre <strong>Reddit</strong> (r/eFootball, r/pesmobile, r/PES), <strong>Konami oficial</strong>, <strong>Steam News</strong>, <strong>Google News</strong> e <strong>YouTube</strong> — Ruud escreve baseado no que a comunidade está falando de verdade.
-              </div>
-              <label style={S.lbl}>Categoria</label>
-              <CatBtns val={pCat} set={setPCat} />
-              <StatusBtns val={pStatus} set={setPStatus} />
-              <button onClick={pesquisarEGerar} disabled={pLoading} style={{ ...S.btnGrn, width:'100%', opacity:pLoading?0.6:1, marginBottom:10, display:'flex', alignItems:'center', justifyContent:'center' }}>
-                {pLoading ? <><Spinner/>Pesquisando e gerando...</> : '🔍 Pesquisar + Ruud Gullit Jr. escreve'}
-              </button>
-              <Msg msg={pMsg} type={pMsgType} />
-
-              {pPublicado && <div style={{ textAlign:'center', padding:'1.5rem', color:G.green, fontFamily:DISP, fontWeight:900, fontSize:20, textTransform:'uppercase' }}>🎉 Publicado!</div>}
-            </div>
-          </div>
-        )}
-
-        {/* Pesquisa — editor de resultado */}
-        {mode === 'pesquisa' && pConteudo && !pPublicado && (
-          <div style={{ ...S.card, border:`1px solid rgba(255,255,255,0.06)` }}>
-            <div style={{ ...S.head, background:'rgba(255,255,255,0.06)' }}>
-              <span style={{ ...S.secTit, color:G.gold }}>✏️ Revise antes de publicar</span>
-              <span style={{ fontSize:10, color:G.dim }}>edite o que quiser</span>
-            </div>
-            <div style={S.body}>
-              <label style={S.lbl}>Título</label>
-              <input className="input-anim" style={S.inp} value={pTitulo} onChange={e=>setPTitulo(e.target.value)} />
-              <label style={S.lbl}>Resumo</label>
-              <textarea style={{ ...S.inp, minHeight:60, resize:'vertical' as const }} value={pResumo} onChange={e=>setPResumo(e.target.value)} />
-              <label style={S.lbl}>Categoria</label>
-              <CatBtns val={pCat} set={setPCat} />
-              <label style={S.lbl}>Conteúdo</label>
-              <textarea style={{ ...S.inp, minHeight:280, resize:'vertical' as const, fontFamily:'monospace', fontSize:13, lineHeight:1.7 }} value={pConteudo} onChange={e=>setPConteudo(e.target.value)} />
-              <ImagePicker val={pImagem} set={setPImagem} />
-              <StatusBtns val={pStatus} set={setPStatus} />
-              <div style={{ display:'flex', gap:8 }}>
-                <button onClick={()=>{setPConteudo('');setPTitulo('');setPResumo('');setPImagem('')}}
-                  style={{ ...S.btnOut, flex:1 }}>✕ Descartar</button>
-                <button onClick={publicarPesquisa}
-                  style={{ ...S.btnGrn, flex:2 }}>✅ Publicar no site</button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* MANUAL */}
-        {mode === 'manual' && (
-          <div style={S.card}>
-            <div style={S.head}><span style={S.secTit}>✏️ Post Manual</span></div>
-            <div style={S.body}>
-              <label style={S.lbl}>Título *</label>
-              <input className="input-anim" style={S.inp} placeholder="Título da notícia..." value={mTitulo} onChange={e=>setMTitulo(e.target.value)} />
-              <label style={S.lbl}>Categoria</label>
-              <CatBtns val={mCat} set={setMCat} />
-              <label style={S.lbl}>Resumo</label>
-              <textarea style={{ ...S.inp, minHeight:60, resize:'vertical' }} placeholder="Resumo curto..." value={mResumo} onChange={e=>setMResumo(e.target.value)} />
-              <label style={S.lbl}>Conteúdo</label>
-              <textarea style={{ ...S.inp, minHeight:200, resize:'vertical', fontFamily:'monospace', fontSize:13, lineHeight:1.6 }} placeholder={'Texto completo...\n\nUse ## para título de seção'} value={mConteudo} onChange={e=>setMConteudo(e.target.value)} />
-              <ImagePicker val={mImagem} set={setMImagem} />
-              <div><label style={S.lbl}>Fonte / Link original</label><input className="input-anim" style={S.inp} placeholder="https://..." value={mFonte} onChange={e=>setMFonte(e.target.value)} /></div>
-              <StatusBtns val={mStatus} set={setMStatus} />
-              <button onClick={revisarComRuud} disabled={mRevisando || mLoading} style={{ ...S.btnGrn, width:'100%', marginBottom:10, opacity:(mRevisando||mLoading)?0.6:1 }}>
-                {mRevisando ? '🤖 Revisando...' : '🤖 Corrigir e melhorar com Ruud Gullit Jr.'}
-              </button>
-              {mPublicado
-                ? <div style={{ textAlign:'center', padding:'1rem', color:G.green, fontFamily:DISP, fontWeight:900, fontSize:16, textTransform:'uppercase' }}>🎉 Publicado!</div>
-                : <button onClick={publicarManual} disabled={mLoading} style={{ ...S.btnGld, width:'100%', opacity:mLoading?0.6:1 }}>
-                    {mLoading ? 'Publicando...' : '✅ Publicar no site'}
-                  </button>
-              }
-            </div>
-          </div>
-        )}
-
-      </div>
+        </section>
+      ))}
     </div>
   )
 }
+
+
+// Peças visuais do Radar IA (fora do componente para não remontar a cada tecla)
+const CatSelect = ({ val, set }: { val:string, set:(v:string)=>void }) => (
+  <label className="field"><span>Categoria</span>
+    <select className="sel" value={val} onChange={e => set(e.target.value)}>
+      {CATS.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+    </select>
+  </label>
+)
+
+const StatusSeg = ({ val, set }: { val:'published'|'draft', set:(v:'published'|'draft')=>void }) => (
+  <div className="field"><span>Ao salvar</span>
+    <div className="seg" role="group" style={{ justifySelf:'start' }}>
+      <button aria-pressed={val==='published'} onClick={() => set('published')}>Publicar direto</button>
+      <button aria-pressed={val==='draft'} onClick={() => set('draft')}>Salvar como rascunho</button>
+    </div>
+  </div>
+)
+
+const Msg = ({ msg, type }: { msg:string, type:'ok'|'err'|'info' }) => msg
+  ? <div className={type==='err' ? 'alert err' : type==='ok' ? 'alert ok' : 'alert'} style={type==='info' ? { background:'var(--bg2)', borderColor:'var(--line)', color:'var(--soft)' } : undefined}>{msg.replace(/^[^\p{L}\p{N}]+\s*/u, '')}</div>
+  : null
+
+const Publicado = ({ onNovo, site }: { onNovo: () => void, site: boolean }) => (
+  <div className="card pad" style={{ textAlign:'center', display:'grid', gap:12, justifyItems:'center' }}>
+    <h2 className="t" style={{ margin:0 }}>Publicação salva</h2>
+    <p style={{ color:'var(--mut)', margin:0, fontSize:14 }}>Ela já aparece em Publicações{site ? ' e no site' : ' como rascunho'}.</p>
+    <div className="row" style={{ justifyContent:'center' }}>
+      <Link className="btn" href="/admin-fskate/posts">Ver publicações</Link>
+      <button className="btn p" onClick={onNovo}>Gerar outra</button>
+    </div>
+  </div>
+)
+
+const Revisao = ({ titulo, setTitulo, resumo, setResumo, conteudo, setConteudo, imagem, setImagem, cat, setCat, status, setStatus, onDescartar, onPublicar, publicando, imgHint }: {
+  titulo:string, setTitulo:(v:string)=>void, resumo:string, setResumo:(v:string)=>void, conteudo:string, setConteudo:(v:string)=>void,
+  imagem:string, setImagem:(v:string)=>void, cat:string, setCat:(v:string)=>void, status:'published'|'draft', setStatus:(v:'published'|'draft')=>void,
+  onDescartar:()=>void, onPublicar:()=>void, publicando?:boolean, imgHint?:string,
+}) => (
+  <section className="card pad stack">
+    <div><h2 className="t" style={{ margin:0 }}>Revise antes de publicar</h2>
+      <p style={{ color:'var(--mut)', fontSize:14, margin:'4px 0 0' }}>Confira os fatos e ajuste o que quiser.</p></div>
+    <label className="field"><span>Título</span><input className="inp" value={titulo} onChange={e=>setTitulo(e.target.value)} /></label>
+    <label className="field"><span>Resumo</span><textarea className="ta" style={{ minHeight:72 }} value={resumo} onChange={e=>setResumo(e.target.value)} /></label>
+    <label className="field"><span>Texto (Markdown)</span><textarea className="ta code" value={conteudo} onChange={e=>setConteudo(e.target.value)} /></label>
+    <div className="grid2">
+      <ImageField value={imagem} onChange={setImagem} hint={imgHint} />
+      <div className="stack" style={{ alignContent:'start' }}>
+        <CatSelect val={cat} set={setCat} />
+        <StatusSeg val={status} set={setStatus} />
+      </div>
+    </div>
+    <div className="row" style={{ justifyContent:'flex-end' }}>
+      <button className="btn ghost" onClick={onDescartar}>Descartar</button>
+      <button className="btn p" onClick={onPublicar} disabled={publicando}>{publicando ? <span className="spin" /> : null}{status==='published' ? 'Publicar no site' : 'Salvar rascunho'}</button>
+    </div>
+  </section>
+)
