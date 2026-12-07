@@ -42,7 +42,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         </aside>
         <div>
           <div className="topbar">
-            <button className="btn iconbtn ghost" aria-label="Abrir menu" onClick={() => setOpen(true)}><Ic n="menu" /></button>
+            <button className="btn iconbtn ghost" aria-label="Abrir menu" title="Abrir menu" onClick={() => setOpen(true)}><Ic n="menu" /></button>
             {brand}
           </div>
           {open && <div style={{ position: 'fixed', inset: 0, zIndex: 50 }} onClick={() => setOpen(false)} />}
