@@ -12,8 +12,11 @@
 - `components/fskate/HeroCarousel.tsx`: carrossel do hero
 - `components/fskate/fskate-home.css`: todo o CSS da home, isolado dentro de `.fsk`, então não afeta as outras páginas
 - `public/fskate/*.webp`: logo, recortes dos personagens e capas dos vídeos
+- `components/fskate/Cards.tsx`: cards de vídeo e de publicação
+- Páginas internas no mesmo padrão (dez/2026): `/videos`, `/tutoriais`, `/noticias`, `/categoria/*`, `/post/*`, `/busca`, `/coop`, `/sobre`, `/contato`, `/termos`, `/privacidade` e o widget `/widget/coop`
+- Painel `/admin-fskate` e `/admin-login`: `app/admin-fskate/admin.css` (classe `.adm`), mesmas cores, fontes e botões
 
-Posts, busca, categorias, admin, coop, api e layout continuam com o Anti-Gravity. A home só aponta para eles com os botões Notícias e Co-op 3x3 e com os links do rodapé.
+Refactor de 06/12/2026 (pedido do Matheus): admin, Co-op, vídeos e tutoriais foram refeitos neste padrão. Toda escrita no banco passa por rotas de servidor (`/api/admin/*`, `/api/coop`), nunca direto do navegador.
 
 ## Direção
 Minimalista, com fundo carvão neutro. O vermelho é só destaque. As imagens ficam sempre nas cores originais, sem duotone e sem filtro vermelho.
@@ -41,14 +44,14 @@ Minimalista, com fundo carvão neutro. O vermelho é só destaque. As imagens fi
 - Logo oficial: skatista neon em cima de um controle, recolorido em vermelho
 
 ## Estrutura (nesta ordem)
-1. Header fixo: logo, "FSKATE GAMES", nav (Sobre, Vídeos, eFootball, Contato) e botão "Inscreva-se"
+1. Header fixo: logo, "FSKATE GAMES", nav (Sobre, Vídeos, Tutoriais, Notícias, eFootball, Co-op) e botão "Inscreva-se"
 2. Hero em carrossel com 4 slides. Cada slide tem um círculo vermelho e um recorte PNG em cor original:
    - 01: FSKATE GAMES (avatar no skate)
    - 02: RE clássico em HD (Claire)
    - 03: Lives de terror (Wesker)
    - 04: eFootball ao vivo (avatar)
 3. Sobre: logo e frase de apresentação, mais "✝ Jesus te ama!"
-4. Vídeos: 3 destaques e o botão "Ver todos"
+4. Vídeos: 3 destaques automáticos do canal (recomendados escolhidos no admin primeiro, depois os mais novos) e o botão "Ver todos" (`/videos`)
 5. **FSKATE eFootball**: categoria integrada ao FSKATE GAMES, com link para o TikTok @fskategames. **Obrigatória e nunca remover.**
 6. Comunidade: botão LivePix e links para YouTube, TikTok (@fskategames), Twitch, Discord, Spotify e Downloads. **Sem WhatsApp no site** (pedido do Matheus em 06/12/2026, inclusive o botão flutuante)
 7. Rodapé
@@ -58,6 +61,10 @@ Minimalista, com fundo carvão neutro. O vermelho é só destaque. As imagens fi
 - Seções: entram suavemente ao rolar (classe `.rv`)
 - Hover: botões e cards sobem 2 a 4px
 - Se o aparelho estiver com "reduzir movimento" ligado, as animações são desligadas
+
+## Conteúdo
+- Vídeos: feed RSS público do canal (channelId `UChfZu49uB7Nf8PnzxkSXoXg`), atualizado a cada 30 min. Título com "tutorial" vai para Tutoriais.
+- Publicações têm dois tipos: notícia e tutorial. Tutorial = post com a tag `tutorial`; o link do YouTube fica em `source_url` e aparece embutido no topo.
 
 ## O que não fazer
 - Fundo vermelho em blocos grandes

@@ -1,46 +1,37 @@
-import { supabase } from '@/lib/supabase'
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
-import PostCard from '@/components/PostCard'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import type { Post } from '@/lib/supabase'
+import Shell from '@/components/fskate/Shell'
+import { PostCard } from '@/components/fskate/Cards'
+import { getPosts } from '@/lib/posts'
+import { supabase, type Category } from '@/lib/supabase'
 
 export const revalidate = 60
 
 export default async function CategoriaPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const { data: category } = await supabase.from('categories').select('*').eq('slug', slug).single()
+  const { data: cats } = await supabase.from('categories').select('*').order('name')
+  const all = (cats as Category[]) || []
+  const category = all.find(c => c.slug === slug)
   if (!category) notFound()
-
-  const { data: posts } = await supabase
-    .from('posts').select('*, categories(*)')
-    .eq('status', 'published')
-    .eq('category_id', category.id)
-    .order('published_at', { ascending: false })
-    .limit(24)
+  const posts = await getPosts({ categoria: category.id, limit: 48 })
 
   return (
-    <div style={{ minHeight: '100vh', background: '#09090b' }}>
-      <Navbar />
-      <main style={{ maxWidth: 1160, margin: '0 auto', padding: '1.5rem 1rem 3rem' }}>
-        <div style={{ marginBottom: '1.5rem', paddingBottom: '1rem', borderBottom: '1px solid #1d1d20' }}>
-          <span style={{ background: category.color + '18', color: category.color, border: `1px solid ${category.color}33`, fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 4, letterSpacing: '1.2px', textTransform: 'uppercase' }}>
-            {category.name}
-          </span>
-          <h1 style={{ fontFamily: "'Barlow Condensed',sans-serif", fontSize: 32, fontWeight: 900, color: '#e4e4e7', textTransform: 'uppercase', letterSpacing: 1, marginTop: 8 }}>
-            {category.name}
-          </h1>
-        </div>
-
-        {!posts || posts.length === 0 ? (
-          <p style={{ color: '#52525b', textAlign: 'center', padding: '3rem' }}>Nenhuma notícia nesta categoria ainda.</p>
+    <Shell current="noticias">
+      <header className="wrap ph">
+        <p className="kick">Notícias</p>
+        <h1>{category.name}</h1>
+      </header>
+      <section className="wrap sec">
+        <nav className="filters" aria-label="Categorias">
+          <Link href="/noticias">Todas</Link>
+          {all.map(c => <Link href={`/categoria/${c.slug}`} key={c.id} aria-current={c.slug === slug ? 'page' : undefined}>{c.name}</Link>)}
+        </nav>
+        {posts.length > 0 ? (
+          <div className="grid">{posts.map((p, n) => <PostCard p={p} n={n} key={p.id} />)}</div>
         ) : (
-          <div className="grid-news">
-            {(posts as Post[]).map(post => <PostCard key={post.id} post={post} />)}
-          </div>
+          <div className="card empty">Nenhuma publicação nesta categoria ainda.</div>
         )}
-      </main>
-      <Footer />
-    </div>
+      </section>
+    </Shell>
   )
 }

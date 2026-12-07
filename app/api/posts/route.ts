@@ -1,12 +1,18 @@
-import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
+import { supabaseAdmin } from '@/lib/supabase-admin'
+import { isAdminRequest } from '@/lib/admin-auth'
 
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
+// Rota antiga de posts. Agora exige login do admin ou o segredo da automação (n8n).
+async function autorizado(req: NextRequest) {
+  const secret = process.env.ADMIN_SECRET
+  if (secret && req.headers.get('x-automation-secret') === secret) return true
+  return isAdminRequest(req)
+}
+const negado = () => NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
 
 export async function POST(req: NextRequest) {
+  if (!(await autorizado(req))) return negado()
   const body = await req.json()
   const { title, slug, summary, content, category_id, tags, status, source_url, cover_image, source_type } = body
 
@@ -24,6 +30,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  if (!(await autorizado(req))) return negado()
   const body = await req.json()
   const { id, ...updates } = body
 
@@ -38,6 +45,7 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  if (!(await autorizado(req))) return negado()
   const { searchParams } = new URL(req.url)
   const id = searchParams.get('id')
   if (!id) return NextResponse.json({ error: 'ID required' }, { status: 400 })

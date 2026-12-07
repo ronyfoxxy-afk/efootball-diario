@@ -3,8 +3,8 @@ import './globals.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://efootball-news.vercel.app'),
-  title: 'eFootball News — Notícias e Co-op ao vivo',
-  description: 'O portal de notícias em português sobre eFootball. Atualizações, eventos, campanhas, guias e fila Co-op ao vivo. FSKATE GAMES.',
+  title: 'FSKATE GAMES',
+  description: 'Gameplays de terror, Resident Evil, tutoriais de jogos retrô em HD e FSKATE eFootball: notícias e Co-op ao vivo.',
   icons: {
     icon: '/favicon.ico',
     apple: '/apple-touch-icon.png',

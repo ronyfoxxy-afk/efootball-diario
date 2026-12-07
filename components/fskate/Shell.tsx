@@ -16,8 +16,11 @@ export const Play = () => (
 )
 
 /* eslint-disable @next/next/no-img-element */
-export default function Shell({ children, current }: { children: React.ReactNode; current: 'home' | 'efootball' }) {
+export type Page = 'home' | 'efootball' | 'videos' | 'tutoriais' | 'noticias' | 'coop' | 'outra'
+
+export default function Shell({ children, current }: { children: React.ReactNode; current: Page }) {
   const h = current === 'home' ? '' : '/'
+  const cur = (p: Page) => (current === p ? 'page' as const : undefined)
   return (
     <div className={`fsk ${bebas.variable} ${mont.variable}`}>
       <Reveal />
@@ -26,9 +29,11 @@ export default function Shell({ children, current }: { children: React.ReactNode
           <Link className="logo" href={current === 'home' ? '#topo' : '/'} aria-label="FSKATE GAMES, início"><img src="/fskate/logo.webp" alt="" />FSKATE GAMES</Link>
           <nav className="nav" aria-label="Seções">
             <Link href={`${h}#sobre`}>Sobre</Link>
-            <Link href={`${h}#videos`}>Vídeos</Link>
-            <Link href="/efootball" aria-current={current === 'efootball' ? 'page' : undefined}>eFootball</Link>
-            <Link href={`${h}#contato`}>Contato</Link>
+            <Link href="/videos" aria-current={cur('videos')}>Vídeos</Link>
+            <Link href="/tutoriais" aria-current={cur('tutoriais')}>Tutoriais</Link>
+            <Link href="/noticias" aria-current={cur('noticias')}>Notícias</Link>
+            <Link href="/efootball" aria-current={cur('efootball')}>eFootball</Link>
+            <Link href="/coop" aria-current={cur('coop')}>Co-op</Link>
           </nav>
           <a className="btn p" href={`${YT}?sub_confirmation=1`} {...ext}>Inscreva-se</a>
         </div>
@@ -38,6 +43,9 @@ export default function Shell({ children, current }: { children: React.ReactNode
         <span className="logo"><img src="/fskate/logo.webp" alt="" />FSKATE GAMES</span>
         <nav aria-label="Rodapé">
           <Link href="/efootball">FSKATE eFootball</Link>
+          <Link href="/tutoriais">Tutoriais</Link>
+          <Link href="/noticias">Notícias</Link>
+          <Link href="/busca">Buscar</Link>
           <Link href="/sobre">Sobre</Link>
           <Link href="/contato">Contato</Link>
           <Link href="/privacidade">Privacidade</Link>

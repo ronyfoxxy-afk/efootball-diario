@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Shell, { TIKTOK, ext, Play } from '@/components/fskate/Shell'
 import { supabase, type Post, type Category } from '@/lib/supabase'
 import { timeAgo } from '@/lib/utils'
+import { getPosts as fetchPosts } from '@/lib/posts'
 
 export const revalidate = 60
 
@@ -15,12 +16,7 @@ export const metadata: Metadata = {
 
 async function getPosts(): Promise<Post[]> {
   try {
-    const { data } = await supabase
-      .from('posts').select('*, categories(*)')
-      .eq('status', 'published')
-      .order('published_at', { ascending: false, nullsFirst: false })
-      .limit(6)
-    return (data as Post[]) || []
+    return await fetchPosts({ tipo: 'noticia', limit: 6 })
   } catch { return [] }
 }
 
@@ -34,7 +30,7 @@ async function getCategories(): Promise<Category[]> {
 const FEATURES = [
   { t: 'Lives diárias', d: 'eFootball ao vivo todo dia no TikTok, com o chat participando das partidas.', cta: ['Assistir no TikTok', TIKTOK] },
   { t: 'Co-op 3x3', d: 'Entre na fila e jogue com o FSKATE ao vivo. A fila funciona aqui no site.', cta: ['Entrar no Co-op', '/coop'] },
-  { t: 'Notícias', d: 'Atualizações, eventos, campanhas e guias de eFootball em português.', cta: ['Ver notícias', '/categoria/noticias'] },
+  { t: 'Notícias', d: 'Atualizações, eventos, campanhas e guias de eFootball em português.', cta: ['Ver notícias', '/noticias'] },
 ]
 
 /* eslint-disable @next/next/no-img-element */
@@ -84,7 +80,7 @@ export default async function EfootballPage() {
 
       <section className="band" id="videos">
         <div className="wrap">
-          <div className="head rv"><h2 className="t">Últimas notícias</h2><Link className="btn s" href="/categoria/noticias">Ver todas</Link></div>
+          <div className="head rv"><h2 className="t">Últimas notícias</h2><Link className="btn s" href="/noticias">Ver todas</Link></div>
           {posts.length === 0 ? (
             <div className="card empty rv">As notícias aparecem aqui assim que forem publicadas.</div>
           ) : (
