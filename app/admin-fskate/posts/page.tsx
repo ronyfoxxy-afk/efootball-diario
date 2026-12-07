@@ -15,6 +15,7 @@ export default function PostsAdmin() {
   const [st, setSt] = useState<St>('todos')
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
+  const [sel, setSel] = useState<Set<string>>(new Set())
   const toast = useToast()
 
   const load = () => api<{ posts: APost[] }>('/api/admin/posts').then(d => setPosts(d.posts)).catch(e => toast(e.message, 'err'))
@@ -42,6 +43,24 @@ export default function PostsAdmin() {
     setBusy(null)
   }
 
+  // Seleção em massa: vale só para o que está visível com os filtros atuais.
+  const visSel = lista.filter(p => sel.has(p.id))
+  const todosSel = lista.length > 0 && visSel.length === lista.length
+  const toggle = (id: string) => setSel(cur => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  const toggleTodos = () => setSel(todosSel ? new Set() : new Set(lista.map(p => p.id)))
+  async function apagarSelecionados() {
+    const ids = visSel.map(p => p.id)
+    if (!ids.length) return
+    if (!confirm(`Apagar ${ids.length} ${ids.length === 1 ? 'publicação' : 'publicações'}? Isso não pode ser desfeito.`)) return
+    setBusy('lote')
+    try {
+      await api(`/api/admin/posts?ids=${ids.join(',')}`, { method: 'DELETE' })
+      setPosts(cur => cur?.filter(x => !ids.includes(x.id)) || null); setSel(new Set())
+      toast(`${ids.length} ${ids.length === 1 ? 'publicação apagada' : 'publicações apagadas'}`)
+    } catch (e) { toast((e as Error).message, 'err') }
+    setBusy(null)
+  }
+
   const seg = <T extends string>(v: T, set: (x: T) => void, opts: [T, string][]) => (
     <div className="seg" role="group">{opts.map(([k, l]) => <button key={k} aria-pressed={v === k} onClick={() => set(k)}>{l}</button>)}</div>
   )
@@ -60,6 +79,16 @@ export default function PostsAdmin() {
         {seg(st, setSt, [['todos', 'Todos'], ['published', 'Publicados'], ['draft', 'Rascunhos'], ['hidden', 'Ocultos']])}
         <input className="inp round grow" placeholder="Buscar pelo título" value={q} onChange={e => setQ(e.target.value)} />
       </div>
+      {lista.length > 0 && (
+        <div className="bulk">
+          <label className="chk"><input type="checkbox" checked={todosSel} onChange={toggleTodos} />Selecionar tudo ({lista.length})</label>
+          {visSel.length > 0 && <>
+            <span className="bulk-n">{visSel.length} {visSel.length === 1 ? 'selecionada' : 'selecionadas'}</span>
+            <button className="btn sm" onClick={() => setSel(new Set())}>Limpar</button>
+            <button className="btn sm p" disabled={busy === 'lote'} onClick={apagarSelecionados}><Ic n="trash" />Apagar selecionadas</button>
+          </>}
+        </div>
+      )}
       <div className="card">
         {posts === null ? <div className="empty"><span className="spin" /></div>
           : lista.length === 0 ? <div className="empty">Nada por aqui com esses filtros.</div>
@@ -67,7 +96,8 @@ export default function PostsAdmin() {
               const vid = youtubeId(p.source_url); const img = p.cover_image || (vid ? ytThumb(vid) : '')
               const tut = tipoDoPost(p) === 'tutorial'
               return (
-                <div className="item" key={p.id} style={{ opacity: busy === p.id ? 0.5 : 1 }}>
+                <div className={`item${sel.has(p.id) ? ' sel' : ''}`} key={p.id} style={{ opacity: busy === p.id || (busy === 'lote' && sel.has(p.id)) ? 0.5 : 1 }}>
+                  <input type="checkbox" className="pick" aria-label={`Selecionar ${p.title}`} checked={sel.has(p.id)} onChange={() => toggle(p.id)} />
                   <span className="thumb" style={img ? { backgroundImage: `url(${img})` } : undefined} />
                   <span className="tt">
                     <Link href={`/admin-fskate/posts/${p.id}`}><b>{p.title}</b></Link>

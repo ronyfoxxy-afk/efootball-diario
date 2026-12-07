@@ -85,10 +85,12 @@ export async function PATCH(req: NextRequest) {
   return NextResponse.json({ post: data })
 }
 
+// ?id=X apaga um; ?ids=X,Y,Z apaga vários de uma vez.
 export async function DELETE(req: NextRequest) {
-  const id = req.nextUrl.searchParams.get('id')
-  if (!id) return NextResponse.json({ error: 'ID obrigatório.' }, { status: 400 })
-  const { error } = await supabaseAdmin.from('posts').delete().eq('id', id)
+  const sp = req.nextUrl.searchParams
+  const ids = (sp.get('ids') || sp.get('id') || '').split(',').map(s => s.trim()).filter(Boolean)
+  if (!ids.length) return NextResponse.json({ error: 'ID obrigatório.' }, { status: 400 })
+  const { error } = await supabaseAdmin.from('posts').delete().in('id', ids)
   if (error) return fail(error)
-  return NextResponse.json({ ok: true })
+  return NextResponse.json({ ok: true, deleted: ids.length })
 }

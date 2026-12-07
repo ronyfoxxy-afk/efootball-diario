@@ -90,6 +90,11 @@
 .adm .seg button[aria-pressed=true]{background:var(--ink);color:#121212;font-weight:600}
 .adm .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .adm .toolbar .grow{flex:1 1 220px}
+.adm .bulk{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:-4px 0 12px;padding:0 4px;min-height:34px}
+.adm .bulk .chk{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);cursor:pointer;user-select:none}
+.adm .bulk .bulk-n{font-size:13px;font-weight:600;margin-left:auto}
+.adm .bulk input,.adm .item .pick{width:18px;height:18px;accent-color:var(--red);cursor:pointer;flex:none;margin:0}
+.adm .item.sel{background:rgba(229,57,53,.08)}
 
 /* formulários */
 .adm .field{display:grid;gap:6px}
