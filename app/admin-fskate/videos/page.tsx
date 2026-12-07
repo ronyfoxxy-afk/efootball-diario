@@ -62,8 +62,8 @@ export default function VideosAdmin() {
                   <span className="thumb" style={{ backgroundImage: `url(${ytThumb(r.id)})` }} />
                   <span className="tt"><b>{i + 1}. {r.title || r.id}</b></span>
                   <span className="ac">
-                    <button className="btn sm iconbtn" disabled={saving || i === 0} onClick={() => mover(i, -1)} aria-label="Subir">↑</button>
-                    <button className="btn sm iconbtn" disabled={saving || i === rec.length - 1} onClick={() => mover(i, 1)} aria-label="Descer">↓</button>
+                    <button className="btn sm iconbtn" disabled={saving || i === 0} onClick={() => mover(i, -1)} aria-label="Subir" title="Subir">↑</button>
+                    <button className="btn sm iconbtn" disabled={saving || i === rec.length - 1} onClick={() => mover(i, 1)} aria-label="Descer" title="Descer">↓</button>
                     <button className="btn sm" disabled={saving} onClick={() => alternar(r)}>Tirar</button>
                   </span>
                 </div>
@@ -94,7 +94,7 @@ export default function VideosAdmin() {
                     <div className="row" style={{ gap: 6 }}>
                       <button className={`btn sm${on ? ' p' : ''}`} disabled={saving} onClick={() => alternar(v)}><Ic n="star" />{on ? 'Recomendado' : 'Recomendar'}</button>
                       <Link className="btn sm" href={`/admin-fskate/posts/novo?tipo=tutorial&video=${v.id}&titulo=${encodeURIComponent(v.title)}`}>Virar tutorial</Link>
-                      <a className="btn sm iconbtn ghost" href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener" aria-label="Abrir no YouTube"><Ic n="ext" /></a>
+                      <a className="btn sm iconbtn ghost" href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener" aria-label="Abrir no YouTube" title="Abrir no YouTube"><Ic n="ext" /></a>
                     </div>
                   </div>
                 </div>

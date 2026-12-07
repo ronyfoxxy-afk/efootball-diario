@@ -82,9 +82,9 @@ export default function PostsAdmin() {
                     {p.status !== 'published'
                       ? <button className="btn sm p" onClick={() => patch(p, { status: 'published' }, 'Publicado')}>Publicar</button>
                       : <button className="btn sm" onClick={() => patch(p, { status: 'hidden' }, 'Ocultado do site')}>Ocultar</button>}
-                    {p.status === 'published' && <a className="btn sm iconbtn" href={`/post/${p.slug}`} target="_blank" rel="noopener" aria-label="Ver no site"><Ic n="ext" /></a>}
-                    <Link className="btn sm iconbtn" href={`/admin-fskate/posts/${p.id}`} aria-label="Editar"><Ic n="edit" /></Link>
-                    <button className="btn sm iconbtn danger" onClick={() => apagar(p)} aria-label="Apagar"><Ic n="trash" /></button>
+                    {p.status === 'published' && <a className="btn sm iconbtn" href={`/post/${p.slug}`} target="_blank" rel="noopener" aria-label="Ver no site" title="Ver no site"><Ic n="ext" /></a>}
+                    <Link className="btn sm iconbtn" href={`/admin-fskate/posts/${p.id}`} aria-label="Editar" title="Editar"><Ic n="edit" /></Link>
+                    <button className="btn sm iconbtn danger" onClick={() => apagar(p)} aria-label="Apagar" title="Apagar"><Ic n="trash" /></button>
                   </span>
                 </div>
               )
