@@ -10,7 +10,7 @@ export default function Termos() {
         <p>Última atualização: junho de 2026</p>
 
         <div className="prose">
-          <p>Ao acessar o site FSKATE GAMES (efootball-news.vercel.app), você concorda com os seguintes termos.</p>
+          <p>Ao acessar o site FSKATE GAMES (fskategames.vercel.app), você concorda com os seguintes termos.</p>
 
           <h2>1. Uso do Site</h2>
           <p>O conteúdo deste site é destinado exclusivamente para fins informativos e de entretenimento relacionados ao jogo eFootball da Konami. É proibido reproduzir, distribuir ou modificar o conteúdo sem autorização prévia.</p>

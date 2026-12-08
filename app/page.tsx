@@ -22,7 +22,7 @@ const SLIDES = [
     p: ['Assistir agora', YT], s: ['Conheça o canal', '#sobre'], img: 'f1', wide: true },
   { kick: 'Tutoriais em PT-BR', title: 'RE clássico em HD',
     lead: 'Code Veronica e Outbreak no PCSX2, em widescreen, com texturas em HD e dublados em português.',
-    p: ['Ver o tutorial', 'https://www.youtube.com/watch?v=rI0Q_rilAVU'], s: ['Downloads', 'https://fskategames.blogspot.com'], img: 'f2' },
+    p: ['Ver o tutorial', 'https://www.youtube.com/watch?v=rI0Q_rilAVU'], s: ['Tutoriais e downloads', '/tutoriais'], img: 'f2' },
   { kick: 'Ao vivo', title: 'Lives de terror',
     lead: 'Maratonas de Resident Evil e outros jogos de terror ao vivo, com o chat junto.',
     p: ['Ver as lives', `${YT}/streams`], s: ['Twitch', 'https://www.twitch.tv/fskate_games'], img: 'f3' },
@@ -47,7 +47,7 @@ const LINKS = [
   ['tw', 'Twitch', 'fskate_games', 'https://www.twitch.tv/fskate_games'],
   ['dc', 'Discord', 'Servidor FSKATE PLAY', 'https://discord.gg/mENV9mpGn3'],
   ['sp', 'Spotify', 'Playlist das lives', 'https://spotify.link/CeWiQhEek0b'],
-  ['bl', 'Downloads', 'Mods, patches e tutoriais', 'https://fskategames.blogspot.com'],
+  ['bl', 'Tutoriais e downloads', 'Mods, patches e guias em HD', '/tutoriais'],
 ]
 
 const isExt = (u: string) => u.startsWith('http')
@@ -120,13 +120,19 @@ export default async function Home() {
         <div className="wrap">
           <div className="head rv"><h2 className="t">Junte-se à comunidade</h2><a className="btn p" href="https://livepix.gg/fskategames" {...ext}>Apoiar no LivePix</a></div>
           <div className="links">
-            {LINKS.map(([k, name, sub, url], n) => (
-              <a className="lk card rv" style={{ '--d': `${n * 0.05}s` } as React.CSSProperties} href={url} {...ext} key={k}>
-                <span className="ic"><svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[k] }} /></span>
-                <span><b>{name}</b><span className="s2">{sub}</span></span>
-                <span className="ar" aria-hidden="true">›</span>
-              </a>
-            ))}
+            {LINKS.map(([k, name, sub, url], n) => {
+              const inner = (
+                <>
+                  <span className="ic"><svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[k] }} /></span>
+                  <span><b>{name}</b><span className="s2">{sub}</span></span>
+                  <span className="ar" aria-hidden="true">›</span>
+                </>
+              )
+              const st = { '--d': `${n * 0.05}s` } as React.CSSProperties
+              return isExt(url)
+                ? <a className="lk card rv" style={st} href={url} {...ext} key={k}>{inner}</a>
+                : <Link className="lk card rv" style={st} href={url} key={k}>{inner}</Link>
+            })}
           </div>
         </div>
       </section>
