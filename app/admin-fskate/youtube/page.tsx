@@ -9,10 +9,10 @@ const APIS_TRANS = [
   { id: 'kome',     nome: 'Kome AI',   desc: 'Transcrição + resumo automático',   gratis: 'Plano gratuito', cor: '#8b5cf6', link: 'https://kome.ai',                                                                      ph: 'km_...',           how: 'kome.ai → Sign up → Settings → API Key' },
 ]
 const APIS_IA = [
-  { id: 'groq',    nome: 'Groq',          desc: 'Ultra rápido — llama-3.3 grátis', gratis: '14.400/dia grátis',   link: 'https://console.groq.com',              ph: 'gsk_...',  how: 'console.groq.com → API Keys → Create API Key' },
-  { id: 'gemini',  nome: 'Google Gemini', desc: 'Gemini Flash (versão mais recente)',     gratis: '15 req/min grátis',    link: 'https://aistudio.google.com/apikey',    ph: 'AIza...', how: 'aistudio.google.com → Get API key' },
-  { id: 'cohere',  nome: 'Cohere',        desc: 'Command R — ótimo para PT',       gratis: '1000/mês grátis',    link: 'https://dashboard.cohere.com/api-keys', ph: 'co_...',   how: 'dashboard.cohere.com → API Keys → New Trial Key' },
-  { id: 'mistral', nome: 'Mistral AI',    desc: 'Mistral 7B — rápido e preciso',   gratis: 'Plano gratuito',    cor: '#ec4899', link: 'https://console.mistral.ai/api-keys',   ph: 'mis_...',  how: 'console.mistral.ai → API Keys → Create new key' },
+  { id: 'groq',    nome: 'Groq',          desc: 'Ultra rápido — GPT-OSS 120B (com fallback automático)', gratis: 'Plano grátis',       link: 'https://console.groq.com',              ph: 'gsk_...',  how: 'console.groq.com → API Keys → Create API Key' },
+  { id: 'gemini',  nome: 'Google Gemini', desc: 'Gemini 3.8 Flash (versão mais recente)',                gratis: '15 req/min grátis',  link: 'https://aistudio.google.com/apikey',    ph: 'AIza...',  how: 'aistudio.google.com → Get API key' },
+  { id: 'cohere',  nome: 'Cohere',        desc: 'Command A+ (API v2) — ótimo para PT',                   gratis: '1000/mês grátis',    link: 'https://dashboard.cohere.com/api-keys', ph: 'co_...',   how: 'dashboard.cohere.com → API Keys → New Trial Key' },
+  { id: 'mistral', nome: 'Mistral AI',    desc: 'Mistral Small — rápido e preciso',                      gratis: 'Plano gratuito', cor: '#ec4899', link: 'https://console.mistral.ai/api-keys', ph: 'mis_...', how: 'console.mistral.ai → API Keys → Create new key' },
 ]
 const CATS = [
   { slug: 'noticias',          name: 'Notícias' },
@@ -408,38 +408,106 @@ Use nomes REAIS de jogadores e mecânicas. Seja específico, não genérico. Má
   }
 
   async function chamarIA(prompt: string): Promise<string> {
+    const cleanThink = (s: string) => s.replace(/<think>[\s\S]*?<\/think>\s*/gi, '').trim()
+    const readErr = async (res: Response) => {
+      try {
+        const j = await res.json()
+        return j?.error?.message || j?.message || res.statusText || 'Erro desconhecido'
+      } catch {
+        return res.statusText || 'Erro desconhecido'
+      }
+    }
+
     if (apiIA === 'groq') {
-      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method:'POST', headers: { 'Authorization':`Bearer ${keyIA}`, 'Content-Type':'application/json' },
-        body: JSON.stringify({ model:'llama-3.3-70b-versatile', max_tokens:2000, temperature:0.5, messages:[{ role:'user', content:prompt }] })
-      })
-      if (!res.ok) throw new Error(`Groq erro ${res.status}: ${res.statusText}`)
-      return (await res.json()).choices?.[0]?.message?.content || ''
+      const modelos = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'meta-llama/llama-4-scout-17b-16e-instruct', 'qwen/qwen3.8-27b']
+      let ultimoErro = ''
+      for (const model of modelos) {
+        const payload: Record<string, unknown> = {
+          model,
+          max_completion_tokens: 4096,
+          temperature: 0.5,
+          messages: [{ role: 'user', content: prompt }],
+        }
+        if (model.startsWith('openai/gpt-oss')) {
+          payload.reasoning_effort = 'low'
+          payload.reasoning_format = 'parsed'
+        }
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${keyIA.trim()}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        })
+        if (res.ok) {
+          const data = await res.json()
+          return cleanThink(data.choices?.[0]?.message?.content || '')
+        }
+        const msg = await readErr(res)
+        ultimoErro = `Groq erro ${res.status} (${model}): ${msg}`
+        if (res.status !== 400 && res.status !== 404) throw new Error(ultimoErro)
+      }
+      throw new Error(ultimoErro || 'Groq: nenhum modelo disponível respondeu')
     }
+
     if (apiIA === 'gemini') {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${keyIA}`, {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ contents:[{ parts:[{ text:prompt }] }] })
-      })
-      if (!res.ok) throw new Error(`Gemini erro ${res.status}: ${res.statusText}`)
-      return (await res.json()).candidates?.[0]?.content?.parts?.[0]?.text || ''
+      const modelos = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-flash-latest']
+      let ultimoErro = ''
+      for (const model of modelos) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${keyIA.trim()}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+        })
+        if (res.ok) {
+          const data = await res.json()
+          return (data.candidates?.[0]?.content?.parts || []).map((p: { text?: string }) => p.text || '').join('').trim()
+        }
+        const msg = await readErr(res)
+        ultimoErro = `Gemini erro ${res.status} (${model}): ${msg}`
+        if (res.status !== 400 && res.status !== 404) throw new Error(ultimoErro)
+      }
+      throw new Error(ultimoErro || 'Gemini: nenhum modelo disponível respondeu')
     }
+
     if (apiIA === 'cohere') {
-      const res = await fetch('https://api.cohere.com/v1/generate', {
-        method:'POST', headers:{'Authorization':`Bearer ${keyIA}`,'Content-Type':'application/json'},
-        body: JSON.stringify({ model:'command-r', prompt, max_tokens:2000, temperature:0.5 })
-      })
-      if (!res.ok) throw new Error(`Cohere erro ${res.status}: ${res.statusText}`)
-      return (await res.json()).generations?.[0]?.text || ''
+      const modelos = ['command-a-plus-05-2026', 'command-a']
+      let ultimoErro = ''
+      for (const model of modelos) {
+        const res = await fetch('https://api.cohere.com/v2/chat', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${keyIA.trim()}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], max_tokens: 2048, temperature: 0.5 }),
+        })
+        if (res.ok) {
+          const data = await res.json()
+          return data.message?.content?.[0]?.text || ''
+        }
+        const msg = await readErr(res)
+        ultimoErro = `Cohere erro ${res.status} (${model}): ${msg}`
+        if (res.status !== 400 && res.status !== 404) throw new Error(ultimoErro)
+      }
+      throw new Error(ultimoErro || 'Cohere: nenhum modelo disponível respondeu')
     }
+
     if (apiIA === 'mistral') {
-      const res = await fetch('https://api.mistral.ai/v1/chat/completions', {
-        method:'POST', headers:{'Authorization':`Bearer ${keyIA}`,'Content-Type':'application/json'},
-        body: JSON.stringify({ model:'mistral-small-latest', max_tokens:2000, messages:[{ role:'user', content:prompt }] })
-      })
-      if (!res.ok) throw new Error(`Mistral erro ${res.status}: ${res.statusText}`)
-      return (await res.json()).choices?.[0]?.message?.content || ''
+      const modelos = ['mistral-small-latest', 'mistral-medium-latest']
+      let ultimoErro = ''
+      for (const model of modelos) {
+        const res = await fetch('https://api.mistral.ai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${keyIA.trim()}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model, max_tokens: 2048, messages: [{ role: 'user', content: prompt }] }),
+        })
+        if (res.ok) {
+          const data = await res.json()
+          return data.choices?.[0]?.message?.content || ''
+        }
+        const msg = await readErr(res)
+        ultimoErro = `Mistral erro ${res.status} (${model}): ${msg}`
+        if (res.status !== 400 && res.status !== 404) throw new Error(ultimoErro)
+      }
+      throw new Error(ultimoErro || 'Mistral: nenhum modelo disponível respondeu')
     }
+
     throw new Error('API de IA não reconhecida')
   }
 
