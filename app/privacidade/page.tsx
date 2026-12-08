@@ -10,7 +10,7 @@ export default function Privacidade() {
         <p>Última atualização: junho de 2026</p>
 
         <div className="prose">
-          <p>O site FSKATE GAMES (efootball-news.vercel.app), operado por FSKATE GAMES, respeita a privacidade dos seus visitantes. Esta política descreve como coletamos, usamos e protegemos suas informações.</p>
+          <p>O site FSKATE GAMES (fskategames.vercel.app), operado por FSKATE GAMES, respeita a privacidade dos seus visitantes. Esta política descreve como coletamos, usamos e protegemos suas informações.</p>
 
           <h2>1. Dados Coletados</h2>
           <p>Não coletamos dados pessoais identificáveis sem o seu consentimento. Ao participar da fila de Co-op, coletamos apenas o nome/nick informado por você voluntariamente.</p>
